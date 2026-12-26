@@ -1,0 +1,5 @@
+"VertexlitGeneric"
+{
+	"$basetexture" "models/signals_msa/indnum/standart/pathind_sign_e"
+	"$selfillum" 1
+}

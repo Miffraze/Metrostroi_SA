@@ -6,10 +6,11 @@ Type_Signal = {
     {"Outside Small",	3},
     {"Dwarf",			4},
     {"Invisible",		5},
-    {"New Inside",		6},
+    {"Modular",			6},
     {"Dwarf SPB",		7}
 }
 Type_Signal_Route = {[0] = "Choose Type","Auto", "Manual","Repeater","Emergency"}
+Type_Signal_Route_Res = "Резервный"
 Type_PAM = {
 	[0] = "Choose Type","Commands (Plank)","Station Braking (Plank)", "Open Doors Command",
 	"PA Light Sensor","PA Marker","UPPS Sensor","SBPP Sensor"

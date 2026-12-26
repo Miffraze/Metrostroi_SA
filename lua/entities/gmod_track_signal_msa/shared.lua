@@ -94,8 +94,9 @@ Metrostroi.SigTypeSpriteMul = {}
 -- Inside
 --------------------------------------------------------------------------------
 Metrostroi.SigTypeNames[0] = 'Inside'
-Metrostroi.SigTypeSpriteMul[0] = 1
+Metrostroi.SigTypeSpriteMul[0] = 0.5
 ENT.RenderOffset[0] = Vector(0,0.5,113.35)
+ENT.AutostopModel[0] = {"models/metrostroi/signals/mus/autostop.mdl", Vector(41,-10.5,1.5)}
 ENT.TrafficLightModels[0] = {
 	m1	= "models/metrostroi/signals/mus/box.mdl",
 	m2	= "models/metrostroi/signals/mus/pole_2.mdl",
@@ -130,17 +131,17 @@ ENT.TrafficLightModels[0] = {
 				}},
 	X_glasses	= {
 		{
-			{"models/signals/msa/old_signals/standart/zag_old.mdl",Vector(7.43,4.46,25)},
-			{"models/signals/msa/old_signals/standart/zag_old.mdl",Vector(7.43,4.46,14)},
+			{"models/signals_msa/tunnels/zaglushki/zag_old.mdl",Vector(7.43,4.46,25)},
+			{"models/signals_msa/tunnels/zaglushki/zag_old.mdl",Vector(7.43,4.46,14)},
 		},
 		{
-			{"models/signals/msa/old_signals/standart/zag_old.mdl",Vector(7.43,4.46,35.2)},
-			{"models/signals/msa/old_signals/standart/zag_old.mdl",Vector(7.43,4.46,25)},
-			{"models/signals/msa/old_signals/standart/zag_old.mdl",Vector(7.43,4.46,14)},
+			{"models/signals_msa/tunnels/zaglushki/zag_old.mdl",Vector(7.43,4.46,35.2)},
+			{"models/signals_msa/tunnels/zaglushki/zag_old.mdl",Vector(7.43,4.46,25)},
+			{"models/signals_msa/tunnels/zaglushki/zag_old.mdl",Vector(7.43,4.46,14)},
 		},
 	},
 
-	M = { Vector(0,0,24), "models/signals/msa/old_signals/standart/sign_3.mdl", {}, Vector(13.1,2, 19.5), 1.75, 2.05, 4},
+	M = { Vector(0,0,24), "models/signals_msa/indnum/standart/sign_3.mdl", {}, Vector(13.1,2, 19.5), 1.75, 2.05, 4},
 	arsletter = true,
 }
 
@@ -162,6 +163,7 @@ Metrostroi.SigTypeNames[1] = 'Outside'
 Metrostroi.SigTypeSpriteMul[1] = 0.75
 ENT.RenderOffset[1] = Vector(0,0,200)
 ENT.LongThreshold[1] = 1
+ENT.AutostopModel[1] = {"models/metrostroi/signals/mus/autostop.mdl", Vector(41,-10.5,1.5)}
 ENT.TrafficLightModels[1] = {
 	["m1"]	= "models/metrostroi/signals/mus/box_outside.mdl",
 	["m2"]	= "models/metrostroi/signals/mus/pole_1.mdl",
@@ -189,13 +191,13 @@ ENT.TrafficLightModels[1] = {
 				} },
 	X_glasses	= {
 		{
-			{"models/signals/msa/old_signals/standart/zag_old.mdl",Vector(0,13.3,19.95)},
-			{"models/signals/msa/old_signals/standart/zag_old.mdl",Vector(0,13.3,7.97 )},
+			{"models/signals_msa/tunnels/zaglushki/zag_old.mdl",Vector(0,13.3,19.95)},
+			{"models/signals_msa/tunnels/zaglushki/zag_old.mdl",Vector(0,13.3,7.97 )},
 		},
 		{
-			{"models/signals/msa/old_signals/standart/zag_old.mdl",Vector(0,13.3,30.88)},
-			{"models/signals/msa/old_signals/standart/zag_old.mdl",Vector(0,13.3,19.95)},
-			{"models/signals/msa/old_signals/standart/zag_old.mdl",Vector(0,13.3,7.97 )},
+			{"models/signals_msa/tunnels/zaglushki/zag_old.mdl",Vector(0,13.3,30.88)},
+			{"models/signals_msa/tunnels/zaglushki/zag_old.mdl",Vector(0,13.3,19.95)},
+			{"models/signals_msa/tunnels/zaglushki/zag_old.mdl",Vector(0,13.3,7.97 )},
 		},
 	},
 	["W"] = SpecialLensConfig,
@@ -203,7 +205,7 @@ ENT.TrafficLightModels[1] = {
 	["G"] = SpecialLensConfig,
 	["Y"] = SpecialLensConfig,
 	["B"] = SpecialLensConfig,
-	M = { Vector(0,0,40), "models/signals/msa/old_signals/standart/sign_5.mdl", {}, Vector(7,11, 25), 3.6, 3.4, 5},
+	M = { Vector(0,0,40), "models/signals_msa/indnum/standart/sign_5.mdl", {}, Vector(7,11, 25), 3.6, 3.4, 5},
 	noleft = true,
 }
 
@@ -214,6 +216,7 @@ Metrostroi.SigTypeNames[2] = 'Outside box'
 Metrostroi.SigTypeSpriteMul[2] = 0.75
 ENT.RenderOffset[2] = Vector(0,0.,112)
 ENT.LongThreshold[2] = 1
+ENT.AutostopModel[2] = {"models/metrostroi/signals/mus/autostop.mdl", Vector(41,-10.5,1.5)}
 ENT.TrafficLightModels[2] = {
 	["m1"]	= "models/metrostroi/signals/mus/box_outside.mdl",
 	["m2"]	= "models/metrostroi/signals/mus/pole_3.mdl",
@@ -254,22 +257,22 @@ ENT.TrafficLightModels[2] = {
 				}},
 	X_glasses	= {
 		{
-			{"models/signals/msa/old_signals/standart/zag_old.mdl",Vector(10.39,2.32,27.55)},
-			{"models/signals/msa/old_signals/standart/zag_old.mdl",Vector(10.39,2.32,16)},
+			{"models/signals_msa/tunnels/zaglushki/zag_old.mdl",Vector(10.39,2.32,27.55)},
+			{"models/signals_msa/tunnels/zaglushki/zag_old.mdl",Vector(10.39,2.32,16)},
 		},
 		{
-			{"models/signals/msa/old_signals/standart/zag_old.mdl",Vector(10.39,2.32,39.37)},
-			{"models/signals/msa/old_signals/standart/zag_old.mdl",Vector(10.39,2.32,27.55)},
-			{"models/signals/msa/old_signals/standart/zag_old.mdl",Vector(10.39,2.32,16)},
+			{"models/signals_msa/tunnels/zaglushki/zag_old.mdl",Vector(10.39,2.32,39.37)},
+			{"models/signals_msa/tunnels/zaglushki/zag_old.mdl",Vector(10.39,2.32,27.55)},
+			{"models/signals_msa/tunnels/zaglushki/zag_old.mdl",Vector(10.39,2.32,16)},
 		},
 		{
-			{"models/signals/msa/old_signals/standart/zag_old.mdl",Vector(10.39,2.32,50.45)},
-			{"models/signals/msa/old_signals/standart/zag_old.mdl",Vector(10.39,2.32,39.37)},
-			{"models/signals/msa/old_signals/standart/zag_old.mdl",Vector(10.39,2.32,27.55)},
-			{"models/signals/msa/old_signals/standart/zag_old.mdl",Vector(10.39,2.32,16)},
+			{"models/signals_msa/tunnels/zaglushki/zag_old.mdl",Vector(10.39,2.32,50.45)},
+			{"models/signals_msa/tunnels/zaglushki/zag_old.mdl",Vector(10.39,2.32,39.37)},
+			{"models/signals_msa/tunnels/zaglushki/zag_old.mdl",Vector(10.39,2.32,27.55)},
+			{"models/signals_msa/tunnels/zaglushki/zag_old.mdl",Vector(10.39,2.32,16)},
 		},
 	},
-	M = { Vector(0,0,24), "models/signals/msa/old_signals/standart/sign_4.mdl", {}, Vector(13.8,2, 22.8), 1.8, 2.1, 4},
+	M = { Vector(0,0,24), "models/signals_msa/indnum/standart/sign_4.mdl", {}, Vector(13.8,2, 22.8), 1.8, 2.1, 4},
 }
 
 --------------------------------------------------------------------------------
@@ -278,6 +281,7 @@ ENT.TrafficLightModels[2] = {
 Metrostroi.SigTypeNames[3] = 'Dwarf'
 Metrostroi.SigTypeSpriteMul[3] = 0.75
 ENT.RenderOffset[3] = Vector(15,0,-2)
+ENT.AutostopModel[3] = {"models/metrostroi/signals/mus/autostop.mdl", Vector(41,-10.5,1.5)}
 ENT.TrafficLightModels[3] = {
 	name	= Vector(0,9.356,35),
 	[1]	= { Vector(0,0,0), "models/signals_msa/outdoors/light2_beton.mdl", {
@@ -300,13 +304,13 @@ ENT.TrafficLightModels[3] = {
 		}},
 	X_glasses	= {
 		{
-			{"models/signals/msa/old_signals/virus/zag_new.mdl",Vector(0,6,56.2)},
-			{"models/signals/msa/old_signals/virus/zag_new.mdl",Vector(0,6,45.2)},
+			{"models/signals_msa/tunnels/zag_newt.mdl",Vector(0,6,56.2)},
+			{"models/signals_msa/tunnels/zag_newt.mdl",Vector(0,6,45.2)},
 		},
 		{
-			{"models/signals/msa/old_signals/virus/zag_new.mdl",Vector(0,6,67.2)},
-			{"models/signals/msa/old_signals/virus/zag_new.mdl",Vector(0,6,56.2)},
-			{"models/signals/msa/old_signals/virus/zag_new.mdl",Vector(0,6,45.2)},
+			{"models/signals_msa/tunnels/zag_newt.mdl",Vector(0,6,67.2)},
+			{"models/signals_msa/tunnels/zag_newt.mdl",Vector(0,6,56.2)},
+			{"models/signals_msa/tunnels/zag_newt.mdl",Vector(0,6,45.2)},
 		},
 	},
 	noleft = true,
@@ -315,8 +319,9 @@ ENT.TrafficLightModels[3] = {
 -- Invisible
 --------------------------------------------------------------------------------
 Metrostroi.SigTypeNames[4] = 'Invisible'
-Metrostroi.SigTypeSpriteMul[4] = 1
+Metrostroi.SigTypeSpriteMul[4] = 0.5
 ENT.RenderOffset[4] = Vector(0,0,100)
+ENT.AutostopModel[4] = {"models/metrostroi/signals/mus/autostop.mdl", Vector(41,-10.5,1.5)}
 ENT.TrafficLightModels[4] = {
 	["m1"]	=			"models/metrostroi_train/81-717/buttons_pam/pam_0.mdl",
 	["m2"]	=			"models/metrostroi_train/81-717/buttons_pam/pam_0.mdl",
@@ -331,46 +336,72 @@ ENT.TrafficLightModels[4] = {
 	arsletter = true,
 }
 --------------------------------------------------------------------------------
--- Virus New
+-- Inside Modular
 --------------------------------------------------------------------------------
-Metrostroi.SigTypeNames[5] = 'Virus New'
-Metrostroi.SigTypeSpriteMul[5] = 1
-ENT.RenderOffset[5] = Vector(0,0,103)
+Metrostroi.SigTypeNames[5] = 'Inside Modular'
+Metrostroi.SigTypeSpriteMul[5] = math.Rand(0.5, 1.5)
+ENT.BasePos[5] = Vector(0,0,0)
+ENT.AutostopModel[5] = {"models/metrostroi/signals/mus/autostop.mdl", Vector(-75, 0, 1.5)}
+ENT.RenderOffset[5] = Vector(-93.6, 0, 108)
 ENT.TrafficLightModels[5] = {
-	m1	= "models/jar/ars_drossel.mdl",
-	m2	= "models/virus/new_signals/pole_2.mdl",
-	m2_long =  "models/virus/new_signals/pole_2_long.mdl",
+	--m1	= "models/signals_msa/tunnels/dtm_support.mdl",
+	--dtm = "models/signals_msa/tunnels/dtm_tunnel.mdl",
+	m1	= "models/signals_msa/tunnels/dtm_tunnel.mdl",
+	m2	= "models/signals_msa/tunnels/pole.mdl",
+	m2_long =  "models/signals_msa/tunnels/pole_long.mdl",
 	m2_long_pos = Vector(0,0,46),
 	m2_long_replace = "pole_",
-	name	= Vector(-1.75,2.5,3),
-	name_one	= Vector(-1.75,2.5,0),
+	name	= Vector(-10,3.5,0),
+	name_one	= Vector(-10,3.5,0),
+	noleft = false,
 	kronOff = Vector(0,0,13),
-	step = Vector(0,0,11.49),
-	boxname = Vector(13.5,40,52.25),
-	boxnamestart = Vector(13.5,40,52.25),
+	step = Vector(0,0,10.75),
+	-- (влево-вправо,вперед-назад,вверх-вниз)
+	boxname = Vector(23,19.5,50),
+	boxnamestart = Vector(23,-3.5,50),
+	bnk = 1.1,
 	stationboxoffset = Vector(13,38,50),
-	single	= { Vector(0,0,24), "models/virus/new_signals/light_single.mdl", {
-				[0] = Vector(7.22,-29.56,12.93),
+	single	= { Vector(0,0,24), "models/signals_msa/tunnels/light_single.mdl", {
+				[0] = Vector(0,-28.85,7.9),--
 				["glass"]	= {
-					{"models/metrostroi/signals/mus/lamp_lens.mdl",Vector(7.22,3,12.93)},
-				}
+					{"models/metrostroi/signals/mus/lamp_lens.mdl",Vector(0,4,7.8), 0.9},
+				},
 			}},
-	[0]	= { Vector(0,0,24), "models/virus/new_signals/light_1.mdl", {
-				[0] = Vector(7.22,-29.56,12.93),
+	[0]	= { Vector(20,0,24), "models/signals_msa/tunnels/light_1.mdl", {
+				[0] = Vector(0,-28.85,7.9),--
 				["glass"]	= {
-					{"models/metrostroi/signals/mus/lamp_lens.mdl",Vector(7.22,3,12.93)},
-				}
+					{"models/metrostroi/signals/mus/lamp_lens.mdl",Vector(0,4,7.8), 0.9},
+				},
+				["kron"] = {
+					{"models/signals_msa/tunnels/kron.mdl", 			Vector(0,0,0),1,right = true, short = true},
+					{"models/signals_msa/tunnels/kron_mirror.mdl",		Vector(0,0,0),1,left =	true, short = true},
+					{"models/signals_msa/tunnels/kron_l.mdl", 			Vector(0,0,0),1,right = true, long =  true},
+					{"models/signals_msa/tunnels/kron_l_mirror.mdl",	Vector(0,0,0),1,left =	true, long =  true},
+				},
 			}},
-	X	= { Vector(0,0,46), "models/virus/new_signals/light_1.mdl", {
+	X	= { Vector(0,0,46), "models/signals_msa/tunnels/light_1.mdl", {
 			[0] = Vector(7.22,-29.56,12.93),---27.54
 			["glass"]	= {
-				{"models/signals/msa/old_signals/virus/zag_new.mdl",Vector(7.22,3,12.93)},
-			}
+				{"models/signals_msa/tunnels/zag_newt.mdl",Vector(0,0,0)},
+			},
+			["kron"] = {
+					{"models/signals_msa/tunnels/kron.mdl", 			Vector(0,0,0),1,right = true, short = true},
+					{"models/signals_msa/tunnels/kron_mirror.mdl",		Vector(0,0,0),1,left =	true, short = true},
+					{"models/signals_msa/tunnels/kron_l.mdl", 			Vector(0,0,0),1,right = true, long =  true},
+					{"models/signals_msa/tunnels/kron_l_mirror.mdl",	Vector(0,0,0),1,left =	true, long =  true},
+			},
 		}
 	},
-	M = { Vector(0,0,24.5), "models/signals/msa/old_signals/virus/path_ind.mdl", {}, Vector(13.1,2, 19.5), 1.75, 2.05, 4},
-	M_double = { Vector(0,0,24.5), "models/signals/msa/old_signals/virus/path_ind_double.mdl", {}, Vector(13.1,2, 19.5), 1.75, 2.05, 4},
-	M_single = { Vector(0,0,24.5), "models/signals/msa/old_signals/virus/path_ind_single.mdl", {}},
+	M = { Vector(0,0,24.5), "models/signals_msa/tunnels/path_ind.mdl", {
+		["kron"] = {
+					{"models/signals_msa/tunnels/kron.mdl", 			Vector(0,0,0),1,right = true, short = true},
+					{"models/signals_msa/tunnels/kron_mirror.mdl",		Vector(0,0,0),1,left =	true, short = true},
+					{"models/signals_msa/tunnels/kron_l.mdl", 			Vector(0,0,0),1,right = true, long =  true},
+					{"models/signals_msa/tunnels/kron_l_mirror.mdl",	Vector(0,0,0),1,left =	true, long =  true},
+		},
+	}, Vector(1.85, 2.7, 9.5), 0.525, 0.525, 0.125},
+	M_double = { Vector(0,0,24.5), "models/signals_msa/tunnels/path_ind_double.mdl", {}, Vector(13.1,2, 19.5), 1.75, 2.05, 4},
+	M_single = { Vector(0,0,24.5), "models/signals_msa/tunnels/path_ind_single.mdl", {}},
 }
 --------------------------------------------------------------------------------
 -- Dwarf SPB
@@ -378,6 +409,7 @@ ENT.TrafficLightModels[5] = {
 Metrostroi.SigTypeNames[6] = 'Dwarf SPB'
 Metrostroi.SigTypeSpriteMul[6] = 0.75
 ENT.RenderOffset[6] = Vector(15,0,-2)
+ENT.AutostopModel[6] = {"models/metrostroi/signals/mus/autostop.mdl", Vector(41,-10.5,1.5)}
 ENT.TrafficLightModels[6] = {
 	name	= Vector(0,9.356,106.5),
 	[1]	= { Vector(0,0,0), "models/signals_msa/outdoors/light2_metal.mdl", {
@@ -400,13 +432,13 @@ ENT.TrafficLightModels[6] = {
 		}},
 	X_glasses	= {
 		{
-			{"models/signals/msa/old_signals/virus/zag_new.mdl",Vector(0,6,126.63)},
-			{"models/signals/msa/old_signals/virus/zag_new.mdl",Vector(0,6,115.75)},
+			{"models/signals_msa/tunnels/zag_newt.mdl",Vector(0,6,126.63)},
+			{"models/signals_msa/tunnels/zag_newt.mdl",Vector(0,6,115.75)},
 		},
 		{
-			{"models/signals/msa/old_signals/virus/zag_new.mdl",Vector(0,6,138)},
-			{"models/signals/msa/old_signals/virus/zag_new.mdl",Vector(0,6,127)},
-			{"models/signals/msa/old_signals/virus/zag_new.mdl",Vector(0,6,116)},
+			{"models/signals_msa/tunnels/zag_newt.mdl",Vector(0,6,138)},
+			{"models/signals_msa/tunnels/zag_newt.mdl",Vector(0,6,127)},
+			{"models/signals_msa/tunnels/zag_newt.mdl",Vector(0,6,116)},
 		},
 	},
 	noleft = true,
@@ -451,8 +483,8 @@ for i = 0,(#ENT.TrafficLightModels) do
 			"models/metrostroi/signals/mus/light_lampindicator3.mdl",
 			"models/metrostroi/signals/mus/light_lampindicator4.mdl",
 			"models/metrostroi/signals/mus/light_lampindicator5.mdl",
-			numb = "models/signals/msa/old_signals/old_ind/light_lampindicator_numb.mdl",
-			lamp = "models/signals/msa/old_signals/old_ind/light_lampindicator_lamp.mdl",
+			numb = "models/signals_msa/indnum/old/light_lampindicator_numb.mdl",
+			lamp = "models/signals_msa/indnum/old/light_lampindicator_lamp.mdl",
 		},
 		Vector(7.9), -- Indicator model offset if left
 		Vector(0), -- Indicator model offset

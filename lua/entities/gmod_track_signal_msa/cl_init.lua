@@ -272,25 +272,63 @@ end
 net.Receive("metrostroi-signal", function()
     local ent = net.ReadEntity()
     if not IsValid(ent) then return end
-    ent.LightType = net.ReadInt(4)
-    ent.Name = net.ReadString()
-    --ent.Name = " BUDAPEiT"..string.gsub(ent.Name,"[A-Za-z]*","")
-    ent.Lenses = net.ReadString()
-    ent.ARSOnly = ent.Lenses == "ARSOnly"
-    ent.RouteNumberSetup = net.ReadString()
-    ent.Left = net.ReadBool()
-    ent.BigLetter = net.ReadBool()
-    ent.Double = net.ReadBool()
-    ent.DoubleL = net.ReadBool()
-    ent.AutostopPresent = net.ReadBool()
-    ent.BoxName = net.ReadString()
-    ent.BoxNameStart = net.ReadString()
-	ent.StationTrack = net.ReadBool()
+    ent.LightType			=	net.ReadInt(4)
+    ent.Name				=	net.ReadString()
+    ent.Lenses				=	net.ReadString()
+    ent.ARSOnly				=	ent.Lenses ==	"ARSOnly"
+    ent.RouteNumberSetup	=	net.ReadString()
+    ent.Left				=	net.ReadBool()
+    ent.BigLetter			=	net.ReadBool()
+	ent.StationTrack		=	net.ReadBool()
+	ent.RCAutostop			=	net.ReadBool()
+    ent.NovosibSig			=	net.ReadBool()
+    ent.SPbSig				=	net.ReadBool()
+    ent.RCMirror			=	net.ReadBool()
+    ent.Shield				=	net.ReadBool()
+    ent.Cap					=	net.ReadBool()
+    ent.Double				=	net.ReadBool()
+    ent.DoubleL				=	net.ReadBool()
+    ent.AutostopPresent		=	net.ReadBool()
+    ent.NewAutostop			=	net.ReadBool()
+    ent.NewAuDistance		=	net.ReadFloat()
+    ent.BoxName				=	net.ReadString()
+    ent.BoxNameStart		=	net.ReadString()
     if not ent.ARSOnly then
         ent.LensesTBL = string.Explode("-",ent.Lenses)
     end
     if ent.RemoveModels then ent:RemoveModels() end
 end)
+
+local BOX_SKIP = { [" "] = true, ["/"] = true }
+local BOX_CHAR_STEP = 4.55
+
+local function GetSafeBaseAngle(angle)
+    local safe = (angle and type(angle) == "Angle") and angle or Angle(0, 0, 0)
+    return Angle(safe.p, safe.y, safe.r)
+end
+
+local function SpawnBoxText(self, TLM, text, idOffset, angle, calcPos)
+    if not text or text == "" then return end
+
+    local model = TLM.SignLetter and TLM.SignLetter.model
+    local warper = Metrostroi and Metrostroi.LiterWarper
+
+    for i = 0, #text - 1 do
+        local ch = text[i + 1]
+        if ch and not BOX_SKIP[ch] then
+            local pos = calcPos(i, ch)
+            if pos then
+                self:SpawnBoxNumbers(
+                    i + idOffset,
+                    model,
+                    pos,
+                    (warper and warper[ch]) or ch,
+                    angle
+                )
+            end
+        end
+    end
+end
 
 function ENT:CreateModels()
     local TLM = self.TrafficLightModels[self.LightType]
@@ -398,8 +436,10 @@ function ENT:CreateModels()
         end
         if self.AutostopPresent then
             if not IsValid(self.Models[1]["autostop"]) then
-                self.Models[1]["autostop"] = ClientsideModel(self.AutostopModel[1],RENDERGROUP_OPAQUE)
-                self.Models[1]["autostop"]:SetPos(self:LocalToWorld(self.BasePos[self.LightType]+self.AutostopModel[2]))
+                local autostopModel = self.AutostopModel[self.LightType][1] or self.AutostopModel[1]
+                local autostopPos = self.AutostopModel[self.LightType][2] or self.AutostopModel[2]
+                self.Models[1]["autostop"] = ClientsideModel(autostopModel,RENDERGROUP_OPAQUE)
+                self.Models[1]["autostop"]:SetPos(self:LocalToWorld(self.BasePos[self.LightType]+autostopPos))
                 self.Models[1]["autostop"]:SetAngles(self:GetAngles())
                 self.Models[1]["autostop"]:SetParent(self)
             end
@@ -548,193 +588,142 @@ function ENT:CreateModels()
             local id = (double and i-1 or i) - min
             self:SpawnLetter(i,TLM.SignLetter.model,offset - Vector(0,0,id*TLM.SignLetter.z),Format("s%d",math.min(3,#self.Name:match("(/+)$"))))
         end
-        OffBoxName = TLM.boxname or Vector(0,0,0)
-        OffBoxNameStart = TLM.boxnamestart or Vector(0,0,0)
-        if self.BoxName == nil then self.BoxName = "" end
-        if self.BoxNameStart == nil then self.BoxNameStart = "" end
-        LeftLengOffBNE = Vector(#self.BoxName*4.55,0,0)
-        LeftLengOffBNS = Vector(9.1,0,0)
-        local safe_angle = Angle(0, 0, 0)
-        if angle and type(angle) == "Angle" then
-            safe_angle = angle
-        end
-        local base_angle = Angle(safe_angle.p, safe_angle.y, safe_angle.r)
-        local reversed_angle = Angle(base_angle.p, base_angle.y + 180, base_angle.r)
-        for i = 0, #self.BoxName-1 do
-            local pos = Vector(0, 0, 0)
-            if self.BoxName[i+1] and (self.BoxName[i+1] ~= " " and self.BoxName[i+1] ~= "/") then
-                if self.LightType == 3 then
-                    if self.AutostopPresent then
-                        pos = numoffsetautostopbox - Vector(0, 0, i * 5.85)
-                    end
-                else    
-                    if not self.Left then
-                        pos = OffBoxName - Vector(i * 4.55, 0, 0)
-                    elseif self.Left then 
-                        pos = OffBoxName - Vector(-188.5 + i * 4.55, -1, 0) + LeftLengOffBNE
-                    end
-                end
-                self:SpawnBoxNumbers(
-                    i,
-                    TLM.SignLetter.model,
-                    pos,
-                    (Metrostroi.LiterWarper[self.BoxName[i+1]] or self.BoxName[i+1]),
-                    base_angle
-                )
+        self.BoxName = self.BoxName or ""
+        self.BoxNameStart = self.BoxNameStart or ""
+        local offBoxName = TLM.boxname or Vector(0, 0, 0)
+        local offBoxNameStart = TLM.boxnamestart or Vector(0, 0, 0)
+        local leftLengOffBNE = Vector(#self.BoxName * BOX_CHAR_STEP, 0, 0)
+        local leftLengOffBNS = Vector(9.1, 0, 0)
+
+        local baseAngle = GetSafeBaseAngle(angle)
+        local reversedAngle = Angle(baseAngle.p, baseAngle.y + 180, baseAngle.r)
+
+        SpawnBoxText(self, TLM, self.BoxName, 0, baseAngle, function(i)
+            if self.LightType == 3 then
+                return self.AutostopPresent and (numoffsetautostopbox - Vector(0, 0, i * 5.85)) or nil
             end
-        end
-        for i = 0, #self.BoxNameStart-1 do
-            if self.BoxNameStart[i+1] and (self.BoxNameStart[i+1] != " " and self.BoxNameStart[i+1] != "/") then
-                local pos_start = Vector(0, 0, 0)
-                if self.LightType == 3 then
-                    if self.AutostopPresent then
-                        pos_start = numoffsetautostopbox - Vector(0, 0, i * 5.85)
-                    end
-                else    
-                    if self.LightType != 5 then
-                        if not self.Left then
-                            pos_start = OffBoxNameStart - Vector(14+i*-4.55,69,0)
-                        else
-                            pos_start = OffBoxNameStart - Vector(-175.5+i*-4.55,69-1,0) + LeftLengOffBNS*2
-                        end
-                    else
-                        if not self.Left then
-                            pos_start = OffBoxNameStart - Vector(14+i*-4.55,80,0)
-                        else
-                            pos_start = OffBoxNameStart - Vector(-184.5+i*-4.55,80,0) + LeftLengOffBNS
-                        end
-                    end
+            if self.LightType != 5 then
+                if not self.Left then
+                    return offBoxName - Vector(i * BOX_CHAR_STEP, 0, 0)
                 end
-                self:SpawnBoxNumbers(
-                    i + 1000,
-                    TLM.SignLetter.model,
-                    pos_start,
-                    (Metrostroi.LiterWarper[self.BoxNameStart[i+1]] or self.BoxNameStart[i+1]),
-                    reversed_angle
-                )
+                return offBoxName - Vector(-188.5 + i * BOX_CHAR_STEP, -1, 0) + leftLengOffBNE
             end
-        end
+            if not self.Left then
+                return offBoxName - Vector(i * BOX_CHAR_STEP, 0, 0)
+            end
+            return offBoxName - Vector(-168.5 + i * BOX_CHAR_STEP, -1, 0) + leftLengOffBNE
+        end)
+
+        SpawnBoxText(self, TLM, self.BoxNameStart, 1000, reversedAngle, function(i)
+            if self.LightType == 3 then
+                return self.AutostopPresent and (numoffsetautostopbox - Vector(0, 0, i * 5.85)) or nil
+            end
+            if self.LightType ~= 5 then
+                if not self.Left then
+                    return offBoxNameStart - Vector(14 + i * -BOX_CHAR_STEP, 69, 0)
+                end
+                return offBoxNameStart - Vector(-175.5 + i * -BOX_CHAR_STEP, 68, 0) + leftLengOffBNS * 2
+            end
+            if not self.Left then
+                return offBoxNameStart - Vector(14 + i * -BOX_CHAR_STEP, 80, 0)
+            end
+            return offBoxNameStart - Vector(-163.5 + i * -BOX_CHAR_STEP, 80, 0) + leftLengOffBNS
+        end)
+
         if self.Name and self.Name:match("(/+)$") then
             local i = #self.Name
-            local id = (double and i-1 or i) - min
-            self:SpawnLetter(i,TLM.SignLetter.model,offset - Vector(0,0.,id*5.85),Format("s%d",math.min(3,#self.Name:match("(/+)$"))))
+            local id = (double and i - 1 or i) - min
+            self:SpawnLetter(i, TLM.SignLetter.model, offset - Vector(0, 0., id * 5.85), Format("s%d", math.min(3, #self.Name:match("(/+)$"))))
         end
     elseif self.StationTrack then
         local k = "m1"
-        OffBoxName = TLM.boxname or Vector(0,0,0)
-        OffBoxNameStart = TLM.boxnamestart or Vector(0,0,0)
-        if self.BoxName == nil then self.BoxName = "" end
-        if self.BoxNameStart == nil then self.BoxNameStart = "" end
-        OffBNE = Vector(#self.BoxName*2.275,0,0)
-        OffBNS = Vector(#self.BoxNameStart*2.275,0,0)
-        local base_angle_st = Angle(0, 0, -30)
-        local reversed_angle_st = Angle(0, 180, -30)
-        for i = 0,#self.BoxName-1 do
-            if self.BoxName[i+1] == " " or self.BoxName[i+1] == "/" then continue end
-            local pos
-            if self.LightType == 2 or self.LightType == 3 then
-                pos = OffBoxName - Vector(i*5.55-94.225, 20.75, 48) + OffBNE
-            else
-                pos = OffBoxName - Vector(i*4.55-94.225, 24, 48) + OffBNE
-            end
-            self:SpawnBoxNumbers(i,TLM.SignLetter.model,pos,(Metrostroi.LiterWarper[self.BoxName[i+1]] or self.BoxName[i+1]), base_angle_st)
-        end
-        for i = 0, #self.BoxNameStart-1 do
-            if self.BoxNameStart[i+1] and (self.BoxNameStart[i+1] ~= " " and self.BoxNameStart[i+1] ~= "/") then
-                local pos_start
-                if self.LightType ~= 5 then
-                    pos_start = OffBoxNameStart - Vector(i*-4.55-84.225, 64, 48) + OffBNS
-                else pos_start = OffBoxNameStart - Vector(i*-4.55-84.225, 62, 48) + OffBNS end
-                self:SpawnBoxNumbers(
-                    i + 1000,
-                    TLM.SignLetter.model,
-                    pos_start,
-                    (Metrostroi.LiterWarper[self.BoxNameStart[i+1]] or self.BoxNameStart[i+1]),
-                    reversed_angle_st
-                )
-            end
-        end
+        self.BoxName = self.BoxName or ""
+        self.BoxNameStart = self.BoxNameStart or ""
+        local offBoxName = TLM.boxname or Vector(0, 0, 0)
+        local offBoxNameStart = TLM.boxnamestart or Vector(0, 0, 0)
+        local offBNE = Vector(#self.BoxName * 2.275, 0, 0)
+        local offBNS = Vector(#self.BoxNameStart * 2.275, 0, 0)
+
+        local baseAngleSt = Angle(0, 0, -30)
+        local reversedAngleSt = Angle(0, 180, -30)
+
+        SpawnBoxText(self, TLM, self.BoxName, 0, baseAngleSt, function(i)
+            local is2or3 = (self.LightType == 2 or self.LightType == 3)
+            local is5orOther = self.LightType == 5
+
+            local xOff = i * (is2or3 and 5.55 or BOX_CHAR_STEP) - (is5orOther and 84.225 or 94.225) -- влево-вправо
+            local yOff = is2or3 and 20.75 or (is5orOther and -10.5 or 24) -- вперед-назад (меньше - назад)
+            local zOff = is5orOther and 45.75 or 48 -- вверх-вниз (меньше - вверх)
+            return offBoxName - Vector(xOff, yOff, zOff) + offBNE
+        end)
+
+        SpawnBoxText(self, TLM, self.BoxNameStart, 1000, reversedAngleSt, function(i)
+            local yOff = (self.LightType ~= 5) and 64 or 90.5
+            return offBoxNameStart - Vector(i * -BOX_CHAR_STEP - 84.225, yOff, 48) + offBNS
+        end)
+
         if not IsValid(self.Models[1][k]) then
             local v = TLM["m1"]
-            self.Models[1][k] = ClientsideModel(v,RENDERGROUP_OPAQUE)
-            self.Models[1][k]:SetPos(self:LocalToWorld(self.BasePos[self.LightType]*(self.Left and Vector(-1*0.9,1,0) or 1)))
-            self.Models[1][k]:SetAngles(self:LocalToWorldAngles(self.Left and Angle(-1,1,1) or Angle(1,1,1)))
+            self.Models[1][k] = ClientsideModel(v, RENDERGROUP_OPAQUE)
+            self.Models[1][k]:SetPos(self:LocalToWorld(self.BasePos[self.LightType] * (self.Left and Vector(-1 * 0.9, 1, 0) or 1)))
+            self.Models[1][k]:SetAngles(self:LocalToWorldAngles(self.Left and Angle(-1, 1, 1) or Angle(1, 1, 1)))
             self.Models[1][k]:SetParent(self)
         end
+
     else
         local k = "m1"
-        numoffsetbox = TLM.boxname or Vector(0,0,0)
-        if self.BoxName == nil then self.BoxName = "" end
-        if self.BoxNameStart == nil then self.BoxNameStart = "" end
-        leftlengthoffset = Vector(#self.BoxName*4.55,0,0)
-        stroff = Vector(#self.BoxName*2.275,0,0)
-        local safe_angle = Angle(0, 0, 0)
-        if angle and type(angle) == "Angle" then
-            safe_angle = angle
-        end
-        local current_angle = Angle(safe_angle.p, safe_angle.y, safe_angle.r)
-        local reversed_angle_final = Angle(current_angle.p, current_angle.y + 180, current_angle.r)
-        for i = 0,#self.BoxName-1 do
-            if self.BoxName[i+1] == " " or self.BoxName[i+1] == "/" then continue end
-            local pos = numoffsetbox - Vector(i*4.55,0,0)
+        self.BoxName = self.BoxName or ""
+        self.BoxNameStart = self.BoxNameStart or ""
+        local numoffsetbox = TLM.boxname or Vector(0, 0, 0)
+
+        local baseAngle = GetSafeBaseAngle(angle)
+        local reversedAngle = Angle(baseAngle.p, baseAngle.y + 180, baseAngle.r)
+
+        SpawnBoxText(self, TLM, self.BoxName, 0, baseAngle, function(i)
+            local pos = numoffsetbox - Vector(i * BOX_CHAR_STEP, 0, 0)
             if self.Left then
-                pos = pos - Vector(103*-2+i*0,0,-0.5)
+                pos = pos - Vector(103 * -2 + i * 0, 0, -0.5)
             end
-            self:SpawnBoxNumbers(i, TLM.SignLetter.model, pos, (Metrostroi.LiterWarper[self.BoxName[i+1]] or self.BoxName[i+1]), current_angle)
-        end
-        for i = 0, #self.BoxNameStart-1 do
-            if self.BoxNameStart[i+1] and (self.BoxNameStart[i+1] ~= " " and self.BoxNameStart[i+1] ~= "/") then
-                local pos_start = Vector(0, 0, 0)
-                local reversed_angle_final = Angle(current_angle.p, current_angle.y + 180, current_angle.r)
-                if self.LightType != 5 then
-                    pos_start = numoffsetbox - Vector(13.9+i*-4.55,69,1) 
-                    if self.Left then
-                        pos_start = pos_start - Vector(104*-2+i*0,-1,-0.5)
-                    end
-                else
-                    pos_start = numoffsetbox - Vector(13.9+i*-4.55,80,0.75) 
-                    if self.Left then
-                        pos_start = pos_start - Vector(104*-2+i*0,-1,-0.5)
-                    end
-                end
-                self:SpawnBoxNumbers(
-                    i + 1000,
-                    TLM.SignLetter.model,
-                    pos_start,
-                    (Metrostroi.LiterWarper[self.BoxNameStart[i+1]] or self.BoxNameStart[i+1]),
-                    reversed_angle_final
-                )
+            return pos
+        end)
+
+        SpawnBoxText(self, TLM, self.BoxNameStart, 1000, reversedAngle, function(i)
+            local isNot5 = (self.LightType ~= 5)
+            local pos = numoffsetbox - Vector(13.9 + i * -BOX_CHAR_STEP, isNot5 and 69 or 80, isNot5 and 1 or 0.75)
+            if self.Left then
+                pos = pos - Vector(104 * -2 + i * 0, -1, -0.5)
             end
-        end
-        if TLM.arsletter and (self.Name:StartWith('TC') or self.Name:StartWith('  ')) then
+            return pos
+        end)
+
+        if TLM.arsletter and (self.Name:StartWith("TC") or self.Name:StartWith("  ")) then
             local name = self.Name
-            local offset = TLM.name 
+            local offset = TLM.name
             local angle = TLM.name_s_ang
-            
+
             name = string.Replace(name, " ", "")
             name = string.Replace(name, "/", "")
             name = string.Replace(name, "TC", "")
             name = string.Replace(name, "REP", "")
             name = string.Replace(name, "CH", "")
             name = string.Replace(name, "J", "")
-            if (self.Left) then name = string.reverse(name) end
+            if self.Left then name = string.reverse(name) end
 
             offset = TLM.name_out
-            
             if self.Left then offset = offset - Vector(10, 0, 0) end
-            offset = offset - Vector((5.85/2) * (3 - (#name)), 0, 0)
+            offset = offset - Vector((5.85 / 2) * (3 - #name), 0, 0)
 
-            for i = 0, #name-1 do
+            for i = 0, #name - 1 do
                 local id = i
-                self:SpawnLetter(i, TLM.SignLetter.model, offset - Vector(id*5.85,0,0),(Metrostroi.LiterWarper[name[i+1]] or name[i+1]), not self.Left and true or false, angle)
+                self:SpawnLetter(i, TLM.SignLetter.model, offset - Vector(id * 5.85, 0, 0), (Metrostroi.LiterWarper[name[i + 1]] or name[i + 1]), not self.Left and true or false, angle)
             end
         end
 
         if not IsValid(self.Models[1][k]) then
             local v = TLM["m1"]
-            self.Models[1][k] = ClientsideModel(v,RENDERGROUP_OPAQUE)
-            self.Models[1][k]:SetPos(self:LocalToWorld(self.BasePos[self.LightType]*(self.Left and Vector(-1*0.9,1,0) or 1)))
-            self.Models[1][k]:SetAngles(self:LocalToWorldAngles(self.Left and Angle(-1,1,1) or Angle(1,1,1)))
+            self.Models[1][k] = ClientsideModel(v, RENDERGROUP_OPAQUE)
+            self.Models[1][k]:SetPos(self:LocalToWorld(self.BasePos[self.LightType] * (self.Left and Vector(-1 * 0.9, 1, 0) or 1)))
+            self.Models[1][k]:SetAngles(self:LocalToWorldAngles(self.Left and Angle(-1, 1, 1) or Angle(1, 1, 1)))
             self.Models[1][k]:SetParent(self)
         end
     end
@@ -1119,7 +1108,8 @@ local function enableDebug()
                                 draw.DrawText(  Format( "TrackID: %s",          sig:GetNW2Int("PrevPosID",0)),              font,   15, 80, colorBlackRed)
                                 draw.DrawText(  Format( "DistPrev: %.02f meters",sig:GetNW2Float("DistanceToPrev",0)),      font,   15, 100,colorBlackRed)
 
-                                draw.DrawText(  Format( "Current route: %d",    sig:GetNW2Int("CurrentRoute",-1)),          font,   15, 125,colorBlack)
+                                draw.DrawText(  Format( "Current route: %d",    sig:GetNW2String("CurrentRoute",-1)),       font,   15, 125,colorBlack)
+                                draw.DrawText(  Format( "Current res. route: %d",    sig:GetNW2String("CurrentResRoute",-1)),font,  175, 125,colorBlack)
                                 --==================================================================================
                                 draw.DrawText(          "AB info",                                                          font,   5,  160,colorRed)
                                 draw.DrawText(  Format( "Occupied: %s", sig:GetNW2Bool("Occupied",false) and "Y" or "N"),   font,   5,  180,colorBlack)

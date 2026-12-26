@@ -53,7 +53,7 @@ function VersionConverter(version)
     end
     return tonumber(newVersion)
 end
-Metrostroi.SignalVersion = VersionConverter('1.9.5')
+Metrostroi.SignalVersion = VersionConverter('1.10.1')
 
 --------------------------------------------------------------------------------
 -- Size of spatial cells into which all the 3D space is divided
@@ -273,7 +273,7 @@ function Metrostroi.UpdateSignalEntities()
             if pos2 and pos2[1] then
                 v.TrackDir = (pos2[1].x - v.TrackX) < 0
             else
-                print(Format("Metrostroi: Signal %s, second position not found, system can't detect direction of the signal!",v.Name))
+                --print(Format("Metrostroi: Signal %s, second position not found, system can't detect direction of the signal!",v.Name))
                 v.TrackDir = true
             end
             if not v.ARSOnly then
@@ -282,7 +282,7 @@ function Metrostroi.UpdateSignalEntities()
             end
         else
             if not v.Routes or v.Routes[1].NextSignal ~= "" then
-                print(Format("Metrostroi: Signal %s, position not found, system can't detect the track occupation!",v.Name))
+                --print(Format("Metrostroi: Signal %s, position not found, system can't detect the track occupation!",v.Name))
             end
         end
         if not v.Routes[1] then ErrorNoHalt(Format("Metrostroi: Signal %s don't have first route!",v.Name)) end
@@ -368,87 +368,7 @@ function Metrostroi.PostSignalInitialize()
             if not Metrostroi.HaveAuto and v.PlateType==METROSTROI_ACOIL_DOOR then Metrostroi.HaveAuto = 1 end
             if v.PlateType==METROSTROI_ACOIL_DRIVE then Metrostroi.HaveAuto = 2 end
         end
-    end--[[
-    print("Metrostroi: Linking swithes to branches")
-    local function linkSwitch(node,...)
-        if not node then return end
-        if node[2] then node = node[2] end
-        if not node.branches or node.switch ~= nil then return end
-        if #node.branches ~= 1 then
-            print("Metrostroi: Bad track branch("..#node.branches.." != 1)")
-            print(Format("\t  Node %d path %d id %d pos %s",0,node.path.id,node.id,node.pos))
-            for i,v in ipairs(node.branches) do
-                print(Format("\tBranch %d path %d id %d pos %s",i,v[2].path.id,v[2].id,v[2].pos))
-            end
-            return
-        end
-
-        local path = node.path
-
-        local switch,switchDist = false,false
-        for k,ent in pairs(ents.FindInSphere(node.pos, 512)) do
-            local entDist = ent:GetPos():Distance(node.pos)
-            if ent:GetClass() == "gmod_track_switch" and (not switch or entDist < switchDist) then
-                switch = ent
-                switchDist = entDist
-            end
-        end
-        if switch then
-            print(Format("Metrostroi: Path:%d nodeX:%d\tLinked to switch %s",path.id,node.x,switch))
-            for i,brTbl in pairs(node.branches) do
-                local nodeB = brTbl[2]
-                local pathB = nodeB.path
-
-
-                --Try to go 3 nodes forward\backward
-                local nextNode1,nextNode2
-                local nextNodeB1,nextNodeB2
-                for i=1,3 do
-                    if pathB[nodeB.id+i] then nextNodeB1 = pathB[nodeB.id+i] end
-                    if pathB[nodeB.id-i] then nextNodeB2 = pathB[nodeB.id-i] end
-                    if path[node.id+i] then nextNode1 = path[node.id+i] end
-                    if path[node.id-i] then nextNode2 = path[node.id-i] end
-                end
-
-                --Find angles from available nodes
-                local ang1,ang2,ang3,ang4
-                if nextNodeB1 and nextNode1 then ang1 = Metrostroi.VectorAngle(node.pos,nextNodeB1.pos,nextNode1.pos) end
-                if nextNodeB1 and nextNode2 then ang2 = Metrostroi.VectorAngle(node.pos,nextNodeB1.pos,nextNode2.pos) end
-                if nextNodeB2 and nextNode1 then ang3 = Metrostroi.VectorAngle(node.pos,nextNodeB2.pos,nextNode1.pos) end
-                if nextNodeB2 and nextNode2 then ang4 = Metrostroi.VectorAngle(node.pos,nextNodeB2.pos,nextNode2.pos) end
-
-                local id, ang = Metrostroi.GetLowVal(ang1,ang2,ang3,ang4)
-
-                local nextNode ,nextNodeB
-                nextNodeB = id > 2 and nextNodeB2 or nextNodeB1
-                nextNode = id%2 == 0 and nextNode2 or nextNode1
-                print("- Metrostroi: Node paths")
-                print("--","node1.path","node1b.path")
-                print("--",node.id.."->"..nextNode.id,"",nodeB.id.."->"..nextNodeB.id)
-                print("--",node.id<nextNode.id,"",nodeB.id<nextNodeB.id)
-                --print(Metrostroi.VectorAngle(node.pos,nnode1.pos,nnode2.pos))
-                print(Format("- Metrostroi: Path:%d nodeX:%d\tLinked to switch %s (linked from)",nodeB.path.id,nodeB.x,switch))
-
-                --Set switch in branch for easy access
-                node.switch = {switch,node.id<nextNode.id}
-                brTbl[3] = switch
-                brTbl[4] = nodeB.id<nextNodeB.id
-            end
-
-            --Try to process branches
-            linkSwitch(unpack(node.branches))
-        else
-            print(Format("Metrostroi: Path:%d nodeX:%d\tCan't find switch",node.path.id,node.x,switch))
-            node.switch = false
-        end
-
-        --Recur process all nodes
-        linkSwitch(...)
     end
-    for pathID,path in pairs(Metrostroi.Paths) do
-        if #path == 0 then continue end
-        linkSwitch(path[1],path[#path])
-    end--]]
 end
 
 --------------------------------------------------------------------------------
@@ -801,35 +721,6 @@ end
 function Metrostroi.GetARSJoint(src_node,x,dir,train)
     local forw,back
     if train then
-        --[[
-        local data = Metrostroi.GetARSJointCache[train:EntIndex()]
-        if data then
-            if not train.SpeedSing or  (math.abs(train.Speed*train.SpeedSing or 99) > 2 and ((train.Speed*train.SpeedSing > 0 and data.speed > 0) or (train.Speed*train.SpeedSing < 0 and data.speed < 0))) then
-                if inRange(x,data.StartX,data.EndX) or inRange(x,data.EndX,data.StartX) then
-                    --print(data.StartX-data.EndX,train:EntIndex())
-                    if data.signal and data.signal.TrackPosition and x - data.signal.TrackPosition.x > 4000 then print("Metrostroi:GetARSJoint: Signal is too far") data.signal = nil return end
-                    if data.signal and data.signal.TrackPosition and data.signal.TrackPosition.x - x > 4000 then print("Metrostroi:GetARSJoint: Signal is too far") data.signal = nil return end
-                    --if x < data.signal.TrackPosition.x then print(2) end
-                    if src_node.path.id == data.pathID then
-                        if data.signal then return data.signal,data.back end
-                    end
-                end
-            end
-        end
-        forw = Metrostroi.ScanTrack("ars",src_node,function(node,min_x,max_x) return ARSJointScan(node,min_x,max_x,train,dir,x) end,x,dir)
-        back = Metrostroi.ScanTrack("ars",src_node,function(node,min_x,max_x) return ARSJointScanBack(node,max_x,min_x,train,not dir,x,forw) end,x,not dir)
-        if IsValid(forw) and IsValid(back) and false then
-            Metrostroi.GetARSJointCache[train:EntIndex()] = {
-                StartX = forw.TrackPosition.x,
-                EndX = back.TrackPosition.x,
-                pathID = src_node.path.id,
-                signal = forw,
-                back = back,
-                speed = train.SpeedSign*train.Speed,
-            }
-        else
-            Metrostroi.GetARSJointCache[train:EntIndex()] = nil
-        end]]
         forw = Metrostroi.ScanTrack("ars",src_node,function(node,min_x,max_x) return ARSJointScan(node,min_x,max_x,train,dir,x) end,x,dir)
         back = Metrostroi.ScanTrack("ars",src_node,function(node,min_x,max_x) return ARSJointScanBack(node,max_x,min_x,train,not dir,x,forw) end,x,not dir)
     else
@@ -971,7 +862,6 @@ function Metrostroi.UpdateTrainPositions()
         end
     end
 end
-local PervTimerIter = CurTime()
 
 
 --------------------------------------------------------------------------------
@@ -1186,92 +1076,145 @@ local function loadTracks(name)
         end
     end
 end
-local function loadSigns(name,keep)
+local function loadSigns(name, keep)
     if keep then return end
-    local signs = getFile("metrostroi_data/signs_%s",name,"Signal")
+    local signs = getFile("metrostroi_data/signs_%s", name, "Signal")
 
     if not signs then return end
 
     local signals_ents = ents.FindByClass("gmod_track_signal")
-    for k,v in pairs(signals_ents) do SafeRemoveEntity(v) end
+    for k, v in pairs(signals_ents) do SafeRemoveEntity(v) end
     local switch_ents = ents.FindByClass("gmod_track_switch")
-    for k,v in pairs(switch_ents) do SafeRemoveEntity(v) end
+    for k, v in pairs(switch_ents) do SafeRemoveEntity(v) end
     local signs_ents = ents.FindByClass("gmod_track_signs")
-    for k,v in pairs(signs_ents) do SafeRemoveEntity(v) end
+    for k, v in pairs(signs_ents) do SafeRemoveEntity(v) end
 
-    -- Create new entities (add a delay so the old entities clean up)
     print("Metrostroi: Loading signs, signals, switches...")
-    local version
-    version = signs.Version
+    local version = signs.Version
     if not version then
         print("Metrostroi: This signs file is incompatible with signs version")
         signs = nil
+        return
     else
         VersionSignal = version
         signs.Version = nil
     end
 
-    for k,v in pairs(signs) do
+    for k, v in pairs(signs) do
+        if type(v) ~= "table" or not v.Class then continue end
         local ent = ents.Create(v.Class)
         if IsValid(ent) then
             ent:SetPos(v.Pos)
             ent:SetAngles(v.Angles)
+
             if v.Class == "gmod_track_switch" then
-                ---CHANGE
                 ent:SetChannel(v.Channel or 1)
-                ent.LockedSignal = v.LockedSignal
-                ent.NotChangePos = v.NotChangePos
-                ent.Invertred = v.Invertred
-                ent.Name = v.Name,
+                if v.LockedSignal ~= nil then ent.LockedSignal = v.LockedSignal end
+                if v.NotChangePos ~= nil then ent.NotChangePos = v.NotChangePos end
+                if v.Invertred ~= nil    then ent.Invertred = v.Invertred end
+                if v.Name ~= nil         then ent.Name = v.Name end
                 ent:Spawn()
             end
+
             if v.Class == "gmod_track_signal" and v.Routes then
                 ent.SignalType = v.SignalType
-                ent.Name = v.Name
-				ent.BoxName = v.BoxName
-				ent.BoxNameStart = v.BoxNameStart
-				ent.StationTrack = v.StationTrack
-                ent.RouteNumberSetup = v.RouteNumberSetup
-                ent.LensesStr = v.LensesStr
-                ent.Lenses = string.Explode("-",v.LensesStr)
-                ent.RouteNumber = v.RouteNumber
-                ent.RouteUnused = v.RouteUnused
-                ent.IsolateSwitches = v.IsolateSwitches
-                ent.Routes = v.Routes
-                ent.ARSOnly = v.ARSOnly
-                ent.Left = v.Left
-                ent.BigLetter = v.BigLetter
-                ent.Double = v.Double
-                ent.DoubleL = v.DoubleL
-                ent.Approve0 = v.Approve0
-                ent.RS_325Hz = v.RS_325Hz
-                ent.SPB_325Hz = v.SPB_325Hz
-                ent.TwoToSix = v.TwoToSix
-                ent.NonAutoStop = v.NonAutoStop
-                ent.PassOcc = v.PassOcc
-                ent.Lenses = string.Explode("-",ent.LensesStr)
-                ent.InS = nil
-                for i = 1,#ent.Lenses do
-                    if ent.Lenses[i]:find("W") then
-                        ent.InS = i
+                ent.ARSOnly    = v.ARSOnly
+
+                -- Копируем Routes и нормализуем ResRoutes + миграцию старого формата
+                local routes = table.Copy(v.Routes)
+                for _, route in ipairs(routes) do
+                    if type(route) == "table" then
+                        if route.ResRouteValue and not route.ResRoutes then
+                            route.ResRoutes = {{
+                                RouteName  = route.ResRouteName,
+                                NextSignal = route.ResRouteNextSignal,
+                                Lights     = route.ResRouteLights,
+                                ARSCodes   = route.ResRouteARSCodes,
+                                Switches   = route.ResRouteSwitches,
+                                EnRou      = route.ResRouteEnRou,
+                                Ind        = route.ResRouteInd,
+                                NSRou      = route.ResRouteNSRou,
+                                RVisible   = route.RVisible,
+                            }}
+                        end
+
+                        -- Чистим устаревшие поля резерва
+                        route.ResRouteValue      = nil
+                        route.ResRouteName       = nil
+                        route.ResRouteNextSignal = nil
+                        route.ResRouteLights     = nil
+                        route.ResRouteARSCodes   = nil
+                        route.ResRouteSwitches   = nil
+                        route.ResRouteEnRou      = nil
+                        route.ResRouteInd        = nil
+                        route.ResRouteNSRou      = nil
+
+                        -- Приводим ResRoutes к чистому массиву таблиц (если он есть)
+                        if route.ResRoutes then
+                            if type(route.ResRoutes) ~= "table" then
+                                route.ResRoutes = nil
+                            else
+                                local cleanRes = {}
+                                for _, resRoute in ipairs(route.ResRoutes) do
+                                    if type(resRoute) == "table" then
+                                        table.insert(cleanRes, resRoute)
+                                    end
+                                end
+                                route.ResRoutes = #cleanRes > 0 and cleanRes or nil
+                            end
+                        end
                     end
                 end
-                if version == 1 and ent.Left then
-                    print(Format("Metrostroi: !!Converting from version %.1f!! signal %s rotated.",version,ent.Name))
-                    ent:SetAngles(ent:LocalToWorldAngles(ent:WorldToLocalAngles(ent:GetAngles())+Angle(0,180,0)))
+                ent.Routes = routes
+
+                local mainvalue = {
+                    "Name", "BoxName", "BoxNameStart", "RouteNumberSetup", "LensesStr",
+                    "RouteNumber", "RouteUnused", "IsolateSwitches", "Left", "BigLetter","StationTrack", 
+                    --"RCAutostop", "NovosibSig", "SPbSig","RCMirror", "Shield", "Cap",
+                    "OPFValue", "OPFName", "OPFNextSignal", "OPFLights",
+                    "OPFARSCodes", "Double", "DoubleL", "Approve0", "RS_325Hz",
+                    "SPB_325Hz", "TwoToSix", "NonAutoStop", "NewAutostop", "NewAuDistance", "PassOcc"
+                }
+                for _, prop in ipairs(mainvalue) do
+                    if v[prop] ~= nil then
+                        ent[prop] = v[prop]
+                    end
                 end
+
+                if v.LensesStr then
+                    ent.Lenses = string.Explode("-", v.LensesStr)
+                    ent.InS = nil
+                    for i = 1, #ent.Lenses do
+                        if ent.Lenses[i]:find("W") then
+                            ent.InS = i
+                        end
+                    end
+                end
+
+                if version == 1 and ent.Left then
+                    print(Format("Metrostroi: !!Converting from version %.1f!! signal %s rotated.", version, ent.Name or ""))
+                    ent:SetAngles(ent:LocalToWorldAngles(ent:WorldToLocalAngles(ent:GetAngles()) + Angle(0, 180, 0)))
+                end
+
                 ent:Spawn()
-            elseif v.Class == "gmod_track_signs" then
-                ent.SignType = v.SignType
-                ent.YOffset = v.YOffset
-                ent.ZOffset = v.ZOffset
-                ent.Left = v.Left,
+            end
+
+            if v.Class == "gmod_track_signs" then
+                if v.SignType ~= nil then ent.SignType = v.SignType end
+                if v.YOffset ~= nil  then ent.YOffset = v.YOffset end
+                if v.ZOffset ~= nil  then ent.ZOffset = v.ZOffset end
+                if v.Left ~= nil     then ent.Left = v.Left end
                 ent:Spawn()
                 ent:SendUpdate()
-            elseif v.Class == "gmod_track_signal" then ent:Remove() end
+            end
+
+            if v.Class == "gmod_track_signal" and not v.Routes then
+                ent:Remove()
+            end
         end
     end
 end
+
 local function loadAutoSigns(name,keep)
     if keep then return end
     local auto = getFile("metrostroi_data/auto_%s",name,"Autodrive")
@@ -1414,6 +1357,7 @@ end
 
 function Metrostroi.Load(name,keep_signs)
     name = name or game.GetMap()
+    Metrostroi.IsMapLoading = true
 
     loadTracks(name)
 
@@ -1441,6 +1385,9 @@ function Metrostroi.Load(name,keep_signs)
         Metrostroi.UpdateSwitchEntities()
         -- Add additional ARS sections
         Metrostroi.UpdateARSSections()
+        timer.Simple(0.1, function()
+            Metrostroi.IsMapLoading = false
+        end)
     end)
 
     -- Initialize signs
@@ -1456,87 +1403,159 @@ function Metrostroi.Save(name)
         file.CreateDir("metrostroi_data")
     end
     name = name or game.GetMap()
+    local signs = {}
+    local signals_ents = ents.FindByClass("gmod_track_signal")
+    if not signals_ents then print("Metrostroi: Signs file is corrupted!") end
+    table.sort(signals_ents, function(a, b)
+        return a:EntIndex() < b:EntIndex()
+    end)
+    local signs_json_parts = {}
+    local item_index = 1
+    local mainvalue = {
+        "Class", "Pos", "Angles", "SignalType", "Name", "LensesStr", "BoxName",
+        "BoxNameStart", "RouteNumberSetup", "Left", "Double", "DoubleL", "ARSOnly",
+        "NonAutoStop", "NewAutostop", "NewAuDistance", "Approve0", "TwoToSix",
+        "RS_325Hz", "SPB_325Hz", "PassOcc", "RouteUnused", "BigLetter", "StationTrack",
+        --"RCAutostop", "NovosibSig", "SPbSig", "RCMirror", "Shield", "Cap",
+        "OPFValue", "OPFName", "OPFNextSignal", "OPFLights", "OPFARSCodes", "Routes"
+    }
+    local maintruevalue = {
+        Class = true, Pos = true, Angles = true, SignalType = true,
+        Name = true, LensesStr = true, ARSOnly = true, NonAutoStop = true,
+        NewAutostop = true, NewAuDistance = true, Routes = true
+    }
+    -- У резервного маршрута нет Manual/Repeater/Emer/ResRoutes, чтобы не плодить рекурсию
+    local routevalue = {
+        "Manual", "Repeater", "Emer", "RouteName", "NextSignal", "Lights",
+        "ARSCodes", "Switches", "EnRou", "Ind", "NSRou", "RVisible", "ResRoutes"
+    }
+    local resRouteValue = {
+        "RouteName", "NextSignal", "Lights", "ARSCodes", "Switches",
+        "EnRou", "Ind", "NSRou", "RVisible"
+    }
 
-    -- Format signs, signal, switch data
-        local signs = {}
-        local signals_ents = ents.FindByClass("gmod_track_signal")
-        if not signals_ents then print("Metrostroi: Signs file is corrupted!") end
-        
-        table.sort(signals_ents, function(a, b)
-            return a:EntIndex() < b:EntIndex()
-        end)
-        for k,v in ipairs(signals_ents) do
-            if not Metrostroi.ARSSubSections[v] then
-                local Routes = table.Copy(v.Routes)
-                for k,v in ipairs(Routes) do
-                    v.LightsExploded = nil
-                    v.IsOpened = nil
+    local function FormatJSONValue(val)
+        if isvector(val) then
+            return string.format('"[%.4f %.4f %.4f]"', val.x, val.y, val.z)
+        elseif isangle(val) then
+            return string.format('"{%.4f %.4f %.4f}"', val.p, val.y, val.r)
+        elseif type(val) == "string" then
+            return string.format('%q', val)
+        elseif type(val) == "boolean" then
+            return val and "true" or "false"
+        elseif type(val) == "number" then
+            return tostring(val)
+        end
+        return "null"
+    end
+
+    local function SerializeRoute(route, fields, indent)
+        local pad = string.rep("\t", indent)
+        local innerPad = pad .. "\t"
+        local kv = {}
+
+        for _, rp in ipairs(fields) do
+            if rp == "ResRoutes" then
+                if route.ResRoutes and #route.ResRoutes > 0 then
+                    local res_json = {}
+                    for _, resRoute in ipairs(route.ResRoutes) do
+                        table.insert(res_json, SerializeRoute(resRoute, resRouteValue, indent + 2))
+                    end
+                    table.insert(kv, string.format('%s%q: [\n%s\n%s]', innerPad, rp, table.concat(res_json, ",\n"), innerPad))
                 end
-                if v.RouteNumber == true then
-                    RNTemp = "0"
-                else
-                    RNTemp = ""
+            else
+                if rp == "LightsExploded" or rp == "IsOpened" then route[rp] = nil end
+                local rval = route[rp]
+                if rval ~= nil and rval ~= false and rval ~= "" then
+                    table.insert(kv, string.format('%s%q: %s', innerPad, rp, FormatJSONValue(rval)))
                 end
-                table.insert(signs,{
-                    Class = "gmod_track_signal",
-                    Pos = v:GetPos(),
-                    Angles = v:GetAngles(),
-                    SignalType = v.SignalType,
-                    Name = v.Name,
-                    BoxName = v.BoxName,
-                    BoxNameStart = v.BoxNameStart,
-                    StationTrack = v.StationTrack,
-                    RouteUnused = v.RouteUnused,
-                    RouteNumberSetup = v.RouteNumberSetup,
-                    LensesStr = v.LensesStr,
-                    RouteNumber =   v.RouteNumber,
-                    IsolateSwitches = v.IsolateSwitches,
-                    ARSOnly = v.ARSOnly,
-                    Routes = Routes,
-                    Approve0 = v.Approve0,
-                    RS_325Hz = v.RS_325Hz,
-                    SPB_325Hz = v.SPB_325Hz,
-                    TwoToSix = v.TwoToSix,
-                    NonAutoStop = v.NonAutoStop,
-                    BigLetter = v.BigLetter,
-                    Left = v.Left,
-                    Double = v.Double,
-                    DoubleL = v.DoubleL,
-                    PassOcc = v.PassOcc,
-                })
             end
         end
-        local switch_ents = ents.FindByClass("gmod_track_switch")
-        for k,v in ipairs(switch_ents) do
-            table.insert(signs,{
-                Class = "gmod_track_switch",
-                Pos = v:GetPos(),
-                Angles = v:GetAngles(),
-                Name = v.Name,
-                Channel = v:GetChannel(),
-                NotChangePos = v.NotChangePos,
-                LockedSignal = v.LockedSignal,
-                Invertred = v.Invertred,
-            })
+
+        return pad .. "{\n" .. table.concat(kv, ",\n") .. "\n" .. pad .. "}"
+    end
+
+    for k, v in ipairs(signals_ents) do
+        if not Metrostroi.ARSSubSections[v] then
+            local signal_kv_pairs = {}
+
+            for _, p in ipairs(mainvalue) do
+                local val = nil
+                if p == "Class" then val = "gmod_track_signal"
+                elseif p == "Pos" then val = v:GetPos()
+                elseif p == "Angles" then val = v:GetAngles()
+                elseif p == "Routes" then
+                    if v.Routes and #v.Routes > 0 then
+                        local routes_json = {}
+                        for _, route in ipairs(v.Routes) do
+                            table.insert(routes_json, SerializeRoute(route, routevalue, 2))
+                        end
+                        val = "[\n" .. table.concat(routes_json, ",\n") .. "\n\t]"
+                    end
+                else
+                    val = v[p]
+                end
+                if val ~= nil and (maintruevalue[p] or (val ~= false and val ~= "")) then
+                    if p == "Routes" then
+                        table.insert(signal_kv_pairs, string.format('\t\t%q: %s', p, val))
+                    else
+                        table.insert(signal_kv_pairs, string.format('\t\t%q: %s', p, FormatJSONValue(val)))
+                    end
+
+                end
+            end
+            local signal_formatted = string.format('\t%q: {\n%s\n\t}', tostring(item_index), table.concat(signal_kv_pairs, ",\n"))
+            table.insert(signs_json_parts, signal_formatted)
+            item_index = item_index + 1
+            print(signal_formatted)
+
         end
-        local signs_ents = ents.FindByClass("gmod_track_signs")
-        for k,v in ipairs(signs_ents) do
-            table.insert(signs,{
-                Class = "gmod_track_signs",
-                Pos = v:GetPos(),
-                Angles = v:GetAngles(),
-                SignType = v.SignType,
-                YOffset = v.YOffset,
-                ZOffset = v.ZOffset,
-                Left = v.Left,
-            })
-        end
-        signs.Version = Metrostroi.SignalVersion
-        -- Save data
-        print("Metrostroi: Saving signs and track definition...")
-        local data = util.TableToJSON(signs,true)
-        file.Write(string.format("metrostroi_data/signs_%s.txt",name),data)
-        print(Format("Saved to metrostroi_data/signs_%s.txt",name))
+    end
+
+
+    local switch_ents = ents.FindByClass("gmod_track_switch")
+    for k, v in ipairs(switch_ents) do
+        local t = {
+            Class = "gmod_track_switch",
+            Pos = v:GetPos(),
+            Angles = v:GetAngles(),
+            Name = v.Name,
+            Channel = v:GetChannel(),
+            NotChangePos = v.NotChangePos,
+            LockedSignal = v.LockedSignal,
+            Invertred = v.Invertred,
+        }
+        local raw_json = util.TableToJSON(t, true)
+        raw_json = raw_json:gsub("\n", "\n\t")
+        local switch_formatted = string.format('\t%q: %s', tostring(item_index), raw_json)
+        table.insert(signs_json_parts, switch_formatted)
+        item_index = item_index + 1
+    end
+    
+    local signs_ents = ents.FindByClass("gmod_track_signs")
+    for k, v in ipairs(signs_ents) do
+        local t = {
+            Class = "gmod_track_signs",
+            Pos = v:GetPos(),
+            Angles = v:GetAngles(),
+            SignType = v.SignType,
+            YOffset = v.YOffset,
+            ZOffset = v.ZOffset,
+            Left = v.Left,
+        }
+        local raw_json = util.TableToJSON(t, true)
+        raw_json = raw_json:gsub("\n", "\n\t")
+        local signs_formatted = string.format('\t%q: %s', tostring(item_index), raw_json)
+        table.insert(signs_json_parts, signs_formatted)
+        item_index = item_index + 1
+    end
+    print("\nMetrostroi: Saving signs and track definition...")
+    local objects_json = table.concat(signs_json_parts, ",\n")
+    local version_key = string.format('\t"Version": %d', Metrostroi.SignalVersion or 2)
+    local final_file_json = "{\n" .. objects_json .. ",\n" .. version_key .. "\n}"
+    file.Write(string.format("metrostroi_data/signs_%s.txt", name), final_file_json)
+    print(Format("Saved to metrostroi_data/signs_%s.txt", name))
+    print(Format("Signal version: 1.10.1 (%s)\n",Metrostroi.SignalVersion))
 
     local auto = {}
     local auto_ents = ents.FindByClass("gmod_track_autodrive_plate")
@@ -1640,6 +1659,7 @@ end
 --------------------------------------------------------------------------------
 -- Concommands and automatic loading of rail network
 --------------------------------------------------------------------------------
+
 concommand.Add("metrostroi_save", function(ply, _, args)
     if (ply:IsValid()) and (not ply:IsAdmin()) then return end
     Metrostroi.Save()

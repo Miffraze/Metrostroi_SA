@@ -5,44 +5,166 @@ AddCSLuaFile("shared.lua")
 include("shared.lua")
 util.AddNetworkString "metrostroi-signal"
 util.AddNetworkString "metrostroi-signal-state"
+
+local function matchRouteMask(routeName, mask)
+    if not routeName or not mask then return false end
+    routeName = routeName:upper()
+    mask = mask:upper()
+    if mask == "*" then return true end
+    local pattern = mask:gsub("[%-%+%?%.%[%]%^%$%(%)%%]", "%%%1"):gsub("%*", ".*")
+    return string.find(routeName, "^" .. pattern .. "$") ~= nil
+end
+
+local function GetActiveResRoute(route)
+	if not route or not route.ResRoutes then return nil end
+	if route.ActiveResIndex and route.ResRoutes[route.ActiveResIndex] then
+		return route.ResRoutes[route.ActiveResIndex]
+	end
+	if route.ResIsOpened and route.ResRoutes[1] then
+		return route.ResRoutes[1]
+	end
+	return nil
+end
+
+-- Возвращает эффективное значение поля резервного маршрута с fallback на основной
+local function GetRouteField(route, field)
+	if not route then return nil end
+	local res = GetActiveResRoute(route)
+	if res then
+		local val = res[field]
+		if val ~= nil and val ~= "" then
+			return val
+		end
+	end
+	return route[field]
+end
+
+local function FindResRouteByMask(route, mask)
+	if not route or not route.ResRoutes or #route.ResRoutes == 0 then return nil end
+	-- Равноправный проход по всем резервным маршрутам текущего основного маршрута
+	for idx, res in ipairs(route.ResRoutes) do
+		if res.RouteName and matchRouteMask(res.RouteName, mask) then
+			return idx, res
+		end
+	end
+	return nil
+end
+
 function ENT:OpenRoute(route)
 	self.LastOpenedRoute = route
-	if self.Routes[route].Manual then self.Routes[route].IsOpened = true end
-	if not self.Routes[route].Switches then return end
-	local Switches = string.Explode(",",self.Routes[route].Switches)
+	local r = self.Routes and self.Routes[route]
+	if not r then return end
 
-	for i1 =1, #Switches do
+	r.ResIsOpened = false
+	r.ActiveResIndex = nil
+	if r.Manual then r.IsOpened = true end
+
+	local switchesStr = GetRouteField(r, "Switches")
+	if not switchesStr or switchesStr == "" then return end
+	local Switches = string.Explode(",", switchesStr)
+
+	for i1 = 1, #Switches do
 		if not Switches[i1] or Switches[i1] == "" then continue end
-
-		local SwitchState = Switches[i1]:sub(-1,-1) == "-"
-		local SwitchName = Switches[i1]:sub(1,-2)
-		--if not self.Switches[SwitchName] then self.Switches[SwitchName] = Metrostroi.GetSwitchByName(SwitchName) end
-		if not Metrostroi.GetSwitchByName(SwitchName) then print(self.Name,"switch not found") continue end
-		--If route go right from this switch - add it
-		if SwitchState ~= (Metrostroi.GetSwitchByName(SwitchName):GetSignal() ~= 0) then
-			Metrostroi.GetSwitchByName(SwitchName):SendSignal(SwitchState and "alt" or "main",nil,true)
-			--RunConsoleCommand("say","changing",SwitchName)
+		local SwitchState = Switches[i1]:sub(-1, -1) == "-"
+		local SwitchName = Switches[i1]:sub(1, -2)
+		local sw = Metrostroi.GetSwitchByName(SwitchName)
+		if not sw then print(self.Name, "switch not found") continue end
+		if SwitchState ~= (sw:GetSignal() ~= 0) then
+			sw:SendSignal(SwitchState and "alt" or "main", nil, true)
 		end
 	end
 end
 
-function ENT:CloseRoute(route)
-	if self.Routes[route].Manual and self.Routes[route] then self.Routes[route].IsOpened = false end
-	if not self.Routes[route].Switches then return end
+local function ApplyRouteSwitches(sig, switchesStr, toMain)
+	if not switchesStr or switchesStr == "" then return end
+	for _, raw in ipairs(string.Explode(",", switchesStr)) do
+		if not raw or raw == "" then continue end
+		local last = raw:sub(-1, -1)
+		local swName = (last == "-" or last == "+") and raw:sub(1, -2) or raw
+		local sw = Metrostroi.GetSwitchByName(swName)
+		if not IsValid(sw) then print(sig.Name, "switch not found", swName) continue end
 
-	local Switches = string.Explode(",",self.Routes[route].Switches)
-	for i1 =1, #Switches do
-		if not Switches[i1] or Switches[i1] == "" then continue end
-
-		--local SwitchState = Switches[i1]:sub(-1,-1) == "-"
-		local SwitchName = Switches[i1]:sub(1,-2)
-		--if not self.Switches[SwitchName] then self.Switches[SwitchName] = Metrostroi.GetSwitchByName(SwitchName) end
-		if not Metrostroi.GetSwitchByName(SwitchName) then print(self.Name,"switch not found") continue end
-		--If route go right from this switch - add it
-		if SwitchState ~= (Metrostroi.GetSwitchByName(SwitchName):GetSignal() ~= 0) then
-			Metrostroi.GetSwitchByName(SwitchName):SendSignal("main",nil,true)
-			--RunConsoleCommand("say","changing",SwitchName)
+		if toMain then
+			if sw:GetSignal() ~= 0 then
+				sw:SendSignal("main", nil, true)
+			end
+		else
+			local wantAlt = (last == "-")
+			if wantAlt ~= (sw:GetSignal() ~= 0) then
+				sw:SendSignal(wantAlt and "alt" or "main", nil, true)
+			end
 		end
+	end
+end
+
+function ENT:OpenRouteRes(route, resIdx)
+	
+	self.LastOpenedRoute = route
+	local r = self.Routes and self.Routes[route]
+	if not r or not r.ResRoutes or #r.ResRoutes == 0 then
+		print("No emergency routes for route", route)
+		return
+	end
+
+	-- Если маршрут не Emer (или Emer уже открыт), делаем его текущим, чтобы не улететь в -1
+	if not r.Emer or r.IsOpened then
+		self.Route = route
+	end
+
+	local idx = resIdx or r.ActiveResIndex or 1
+	local res = r.ResRoutes[idx]
+	if not res then return end
+
+	r.ActiveResIndex = idx
+	r.ResIsOpened = true
+
+	if res.Switches and res.Switches ~= "" then
+		ApplyRouteSwitches(self, res.Switches, false)
+	end
+end
+
+
+function ENT:CloseRouteRes(route, resIdx)
+	local r = self.Routes and self.Routes[route]
+	if not r then return end
+	if (self.Route == route or not self.Route) and r.ResIsOpened then
+		if not resIdx or r.ActiveResIndex == resIdx then
+			r.ResIsOpened = false
+			r.ActiveResIndex = nil
+		end
+	else
+		print("Main route not opened")
+	end
+end
+
+
+function ENT:CloseRoute(route)
+	local r = self.Routes and self.Routes[route]
+	if not r then return end
+	r.ResIsOpened = false
+	r.ActiveResIndex = nil
+	if r.Manual then r.IsOpened = false end
+
+	local switchesStr = GetRouteField(r, "Switches")
+	if not switchesStr or switchesStr == "" then return end
+	local Switches = string.Explode(",", switchesStr)
+
+	for i1 = 1, #Switches do
+		if not Switches[i1] or Switches[i1] == "" then continue end
+		local SwitchName = Switches[i1]:sub(1, -2)
+		local sw = Metrostroi.GetSwitchByName(SwitchName)
+		if not sw then print(self.Name, "switch not found") continue end
+		if SwitchState ~= (sw:GetSignal() ~= 0) then
+			sw:SendSignal("main", nil, true)
+		end
+	end
+end
+
+function ENT:OPF(route,oc)
+	if oc == true then
+		self.OPFTrue = true
+	else
+		self.OPFTrue = false
 	end
 end
 
@@ -50,7 +172,26 @@ function MSignalSayHook(ply, comm, fromULX)
 	--if ulx and not fromULX then return end
 	for i,sig in pairs(ents.FindByClass("gmod_track_signal")) do
 		local comm = comm
-		if comm:sub(1,8) == "!sactiv " then
+		if comm:sub(1,7) == "!orch " then
+			comm = comm:sub(8,-1):upper()
+            comm = string.Explode(":", comm)
+            local found = false
+			if sig.OPFValue and sig.OPFName and matchRouteMask(sig.OPFName, comm[1]) then
+				sig:OPF(k,true)
+				found = true
+            end
+            if found then return true end
+		elseif comm:sub(1,7) == "!rch " then
+			comm = comm:sub(8,-1):upper()
+            comm = string.Explode(":", comm)
+            local mask = comm[1]
+            local found = false
+			if sig.OPFValue and sig.OPFName and matchRouteMask(sig.OPFName, mask) then
+				sig:OPF(k,false)
+				found = true
+            end
+            if found then return true end
+		elseif comm:sub(1,8) == "!sactiv " then
 			comm = comm:sub(9,-1):upper()
 
 			comm = string.Explode(":",comm)
@@ -75,10 +216,70 @@ function MSignalSayHook(ply, comm, fromULX)
 					end
 				end
 			end
+		elseif comm:sub(1, 8) == "!sopenr " then
+			comm = comm:sub(9, -1):upper()
+			comm = string.Explode(":", comm)
+			local mask = comm[1]
+			local anyFound = false
+
+			for _, sig in pairs(ents.FindByClass("gmod_track_signal")) do
+				if sig.Routes then
+					for k, v in pairs(sig.Routes) do
+						local resIdx = FindResRouteByMask(v, mask)
+						if resIdx then
+							if mask:find("%*") then
+								sig:OpenRouteRes(k, resIdx)
+							else
+								if not v.Manual then
+									sig:OpenRouteRes(k, resIdx)
+								else
+									sig:OpenRoute(k)
+									timer.Simple(2, function()
+										if IsValid(sig) then sig:OpenRouteRes(k, resIdx) end
+									end)
+								end
+							end
+							anyFound = true
+							break
+						end
+					end
+				end
+			end
+
+			if anyFound then return true end
+
+		elseif comm:sub(1, 9) == "!scloser " then
+			comm = comm:sub(10, -1):upper()
+			comm = string.Explode(":", comm)
+			local mask = comm[1]
+			local found = false
+			local anyFound = false
+			if sig.Routes then
+				for k, v in pairs(sig.Routes) do
+					local resIdx = FindResRouteByMask(v, mask)
+					if resIdx or (mask == "*" and v.ResIsOpened) then
+						if mask:find("%*") then
+							sig:CloseRouteRes(k)
+						else
+							if not v.Manual then
+								sig:CloseRouteRes(k, resIdx)
+							else
+								sig:CloseRouteRes(k, resIdx)
+								sig:CloseRoute(k)
+							end
+						end
+						anyFound = true
+						break
+					end
+				end
+			end
+			if anyFound then return true end
+
 		elseif comm:sub(1,8) == "!sclose " then
 			comm = comm:sub(9,-1):upper()
-
 			comm = string.Explode(":",comm)
+			local mask = comm[1]
+			local currentRouteIdx = sig.Route or 1
 			if comm[1] == sig.Name then
 				if sig.Routes[1] and sig.Routes[1].Manual then
 					sig:CloseRoute(1)
@@ -192,10 +393,6 @@ function ENT:SetKGUOverride(active, lense, arscode)
     end
 end
 function ENT:PreInitalize()
-	self.AutostopOverride = nil
-	if not self.Routes or self.Routes[1].NextSignal == "" then
-		self.AutostopOverride = true
-	end
 	if self.Sprites then
 		for k,v in pairs(self.Sprites) do
 			SafeRemoveEntity(v)
@@ -204,19 +401,18 @@ function ENT:PreInitalize()
 	end
 	self.NextSignals = {}
 	--self.Switches = {}
+	local showError = Metrostroi.IsMapLoading == true
 	for k,v in ipairs(self.Routes) do
 		if v.NextSignal == "" then
 			self.NextSignals[""] = nil--self
 		elseif v.NextSignal == "*" then
 		else
 			if not v.NextSignal then
-				ErrorNoHalt(Format("Metrostroi: No next signal name in signal %s! Check it now!\n", self.Name))
-				self.AutostopOverride = true
+				--ErrorNoHalt(Format("Metrostroi: No next signal name in signal %s! Check it now!\n", self.Name))
 			else
 				self.NextSignals[v.NextSignal] = Metrostroi.GetSignalByName(v.NextSignal)
 				if not self.NextSignals[v.NextSignal] then
-					print(Format("Metrostroi: Signal %s, signal not found(%s)", self.Name, v.NextSignal))
-					self.AutostopOverride = true
+					--print(Format("Metrostroi: Signal %s, signal not found(%s)", self.Name, v.NextSignal))
 				end
 			end
 		end
@@ -241,7 +437,6 @@ function ENT:PostInitalize()
 			if IsValid(sig) then
 				self.NextSignals["*"] = sig
 			else
-				self.AutostopOverride = true
 				print(Format("Metrostroi: Signal %s, cant automaticly find signal", self.Name))
 			end
 		end
@@ -252,43 +447,81 @@ function ENT:PostInitalize()
 
 	self.SwitchesFunction = {}
 	self.Switches = {}
-	for i = 1,#self.Routes do
-		if not self.Routes[i].Switches then continue end
+	self.ResSwitches = {}
 
-		local Switches = string.Explode(",",self.Routes[i].Switches)
-		local SwitchesTbl = {}
-		--local GoodSwitches = true
-		--Checking all route switches
-		for i1 =1, #Switches do
-			if not Switches[i1] or Switches[i1] == "" then continue end
-
-			local SwitchState = Switches[i1]:sub(-1,-1) == "-"
-			local SwitchName = Switches[i1]:sub(1,-2)
-			if not Metrostroi.GetSwitchByName(SwitchName) then
-				print(Format("Metrostroi: %s, switch not found(%s)", self.Name, SwitchName))
+	local function collectSw(str)
+		local tbl = {}
+		if not str or str == "" then return tbl end
+		for _, raw in ipairs(string.Explode(",", str)) do
+			if not raw or raw == "" then continue end
+			local last = raw:sub(-1, -1)
+			local name = (last == "-" or last == "+") and raw:sub(1, -2) or raw
+			local sw = Metrostroi.GetSwitchByName(name)
+			if not IsValid(sw) then
+				print(Format("%s, switch not found(%s)", self.Name, name))
 				continue
 			end
-			--If route go right from this switch - add it
-			table.insert(SwitchesTbl,{n = SwitchName,s = SwitchState})
+			table.insert(tbl, { n = name, s = (last == "-") })
 		end
-		self.Switches[i] = SwitchesTbl
-		if #SwitchesTbl == 0 then continue end
-		self.SwitchesFunction[i] = function()
-			local GoodSwitches = true
-			for i1 = 1,#self.Switches[i] do
-				if not self.Switches[i][i1] or not IsValid(Metrostroi.GetSwitchByName(self.Switches[i][i1].n)) then continue end
-				if self.Switches[i][i1].s ~= (Metrostroi.GetSwitchByName(self.Switches[i][i1].n):GetSignal() > 0) then
-					GoodSwitches = false
-					break
+		return tbl
+	end
+
+	for i = 1, #self.Routes do
+		local r = self.Routes[i]
+		self.Switches[i] = collectSw(r.Switches)
+		self.ResSwitches[i] = {}
+		if r.ResRoutes then
+			for rIdx, res in ipairs(r.ResRoutes) do
+				if type(res) == "table" and res.Switches and res.Switches ~= "" then
+					self.ResSwitches[i][rIdx] = collectSw(res.Switches)
 				end
 			end
-			return GoodSwitches
+		end
+
+		if #self.Switches[i] > 0 or next(self.ResSwitches[i]) ~= nil then
+			self.SwitchesFunction[i] = function()
+				local route = self.Routes[i]
+				local list
+
+				if route and route.ResIsOpened then
+					-- Если резерв открыт, он заменяет стрелки основного маршрута
+					list = self.ResSwitches[i] and self.ResSwitches[i][route.ActiveResIndex or 1]
+					if not list or #list == 0 then
+						return true
+					end
+				else
+					list = self.Switches[i]
+				end
+
+				for _, item in ipairs(list) do
+					local sw = Metrostroi.GetSwitchByName(item.n)
+					if not IsValid(sw) then continue end
+					if item.s ~= (sw:GetSignal() > 0) then
+						return false
+					end
+				end
+				return true
+			end
 		end
 	end
-	for k,v in pairs(self.Routes) do
-		if not v.Lights then continue end
-		v.LightsExploded = string.Explode("-",v.Lights)
+	for k, v in pairs(self.Routes) do
+		if v.Lights and v.Lights ~= "" then
+			v.LightsExploded = string.Explode("-", v.Lights)
+		else
+			v.LightsExploded = nil
+		end
+
+		if v.ResRoutes then
+			for _, res in ipairs(v.ResRoutes) do
+				if type(res) == "table" and res.Lights and res.Lights ~= "" then
+					res.LightsExploded = string.Explode("-", res.Lights)
+				else
+					res.LightsExploded = nil
+				end
+			end
+		end
 	end
+
 	if not self.RouteNumberSetup or not self.RouteNumberSetup:find("W") then
 		self.GoodInvationSignal = 0
 		local index = 1
@@ -308,15 +541,14 @@ function ENT:PostInitalize()
 	else
 		self.GoodInvationSignal = -1
 	end
-	if self.Left and (self.SignalType != 4 and self.SignalType != 3 and self.SignalType != 6) then
+	if self.SignalType >= 3 and self.SignalType <= 7 then
+		self:SetNoDraw(true)
+	elseif self.Left then
 		self:SetModel("models/metrostroi/signals/mus/ars_box_mittor.mdl")
-	elseif self.SignalType == 4 or self.SignalType == 3 or self.SignalType == 6 then
-		self:SetModel("models/metrostroi_train/81-717/buttons_pam/pam_0.mdl")
 	else
 		self:SetModel("models/metrostroi/signals/mus/ars_box.mdl")
 	end
 	self.PostInitalized = false
-
 end
 
 function ENT:OnRemove()
@@ -348,22 +580,6 @@ end
 function ENT:Get325HzAproove0()
 	if self.OverrideTrackOccupied or not self.ARSSpeedLimit then return false end
 	return self.ARSSpeedLimit == 0 and (self.SPB_325Hz or self.Approve0)
-end
-
-function ENT:GetMaxARS()
-	local ARSCodes = self.Routes[1].ARSCodes
-	if not self.Routes[1] or not ARSCodes then return 1 end
-	return tonumber(ARSCodes[#ARSCodes]) or 1
-end
-function ENT:GetMaxARSNext()
-	local Routes = self.NextSignalLink and self.NextSignalLink.Routes or self.Routes
-	local ARSCodes = Routes[1] and Routes[1].ARSCodes
-	local code = tonumber(ARSCodes[#ARSCodes]) or 1
-	local This = self:GetMaxARS()
-	if not ARSCodes then return This end
-	if code > This then return This end
-	--if not ARSCodes then return 1 end
-	return tonumber(ARSCodes[#ARSCodes]) or 1
 end
 
 function ENT:CheckOccupation()
@@ -403,23 +619,38 @@ function ENT:CheckOccupation()
 end
 function ENT:ARSLogic(tim)
 	tim = 0
-	--print(self.FoundedAll)
-	--if not self.FoundedAll then return end
 	if not self.Routes or not self.NextSignals then return end
-	-- Check track occuping
-	if not self.Routes[self.Route or 1].Repeater  then
+
+	local function getActiveRes(r)
+		if not r or not r.ResIsOpened or not r.ResRoutes then return nil end
+		return r.ResRoutes[r.ActiveResIndex or 1] or r.ResRoutes[1]
+	end
+
+	local function getField(r, field, oldResField)
+		local res = getActiveRes(r)
+		if res and res[field] ~= nil and res[field] ~= "" then
+			return res[field]
+		end
+		if r and r.ResIsOpened and oldResField and r[oldResField] ~= nil and r[oldResField] ~= "" then
+			return r[oldResField]
+		end
+		return r and r[field] or nil
+	end
+
+	local curRoute = self.Routes[self.Route or 1]
+	if curRoute and not curRoute.Repeater then
 		self:CheckOccupation()
-		if self.Occupied then
-			if self.Routes[self.Route or 1].Manual then self.Routes[self.Route or 1].IsOpened = false end
+		if self.Occupied and curRoute.Manual then
+			curRoute.IsOpened = false
 		end
 		if self.Occupied or not self.NextSignalLink or not self.NextSignalLink.FreeBS then
 			self.FreeBS = 0
 		else
-			self.FreeBS = math.min(25,self.NextSignalLink.FreeBS + 1) -- old 10 freebs - костыль
+			self.FreeBS = math.min(25, self.NextSignalLink.FreeBS + 1)
 		end
 		if self.FreeBS - (self.OldBSState or self.FreeBS) > 1 then
 			local Free = self.FreeBS
-			timer.Simple(tim+0.1,function()
+			timer.Simple(tim + 0.1, function()
 				if not IsValid(self) then return end
 				if self.NextSignalLink and self.NextSignalLink.FreeBS + 1 - self.OldBSState > 1 then
 					self.FreeBS = Free
@@ -438,74 +669,94 @@ function ENT:ARSLogic(tim)
 			self.AutostopEnt = nil
 		end
 	end
+
 	if self.OldRoute ~= self.Route then
 		self.InvationSignal = false
 		self.AODisabled = false
 		self.OldRoute = self.Route
 	end
-	--Removing NSL
+
 	self.NextSignalLink = nil
-	--Set the first route, if no switches in route or no switches
-	--or not self.Switches
+
 	if #self.Routes == 1 and (self.Routes[1].Switches == "" or not self.Routes[1].Switches) then
-		self.NextSignalLink = self.NextSignals[self.Routes[1].NextSignal]
+		local r1 = self.Routes[1]
+		if self.OPFTrue == true then
+			self.NextSignalLink = self.NextSignals[self.OPFNextSignal]
+		else
+			local nextSig = getField(r1, "NextSignal", "ResRouteNextSignal")
+			self.NextSignalLink = nextSig and self.NextSignals[nextSig] or nil
+		end
 		self.Route = 1
 	else
 		local route
-		--Finding right route
-		for i = 1,#self.Routes do
-
-			--If all switches right - get this route!
-			if self.SwitchesFunction[i] and self.SwitchesFunction[i]() and (not self.Routes[i].Manual and not self.Routes[i].Emer or self.Routes[i].IsOpened) then
-				--if self.Route ~= i then
+		for i = 1, #self.Routes do
+			local r = self.Routes[i]
+			local allowed = (not r.Manual and not r.Emer) or r.IsOpened
+			if allowed and (not self.SwitchesFunction[i] or self.SwitchesFunction[i]()) then
 				route = i
-					--self.NextSignalLink = nil
-				--end
-			elseif not self.SwitchesFunction[i] and (not self.Routes[i].Manual and not self.Routes[i].Emer or self.Routes[i].IsOpened) then
-				route = i
-				--self.NextSignalLink = nil
 			end
 		end
-		if self.Route ~= route and (not self.Routes[route] or not self.Routes[route].Emer) then
+
+		-- Удерживаем маршрут с открытым резервом, даже если стрелки уже переведены под резерв
+		if not route then
+			for i, r in ipairs(self.Routes) do
+				if r.ResIsOpened and (not r.Emer or r.IsOpened) then
+					route = i
+					break
+				end
+			end
+		end
+
+		if self.Route ~= route and (not route or not self.Routes[route] or not self.Routes[route].Emer) then
 			self.Route = route
 			self.NextSignalLink = false
 		else
-			if self.Route ~= route then self.Route = route end
-			self.NextSignalLink = self.Routes[route] and self.NextSignals[self.Routes[route].NextSignal]
+			self.Route = route
+			local r = self.Routes[route or 1]
+			if self.OPFTrue == true then
+				self.NextSignalLink = self.NextSignals[self.OPFNextSignal]
+			elseif r then
+				local nextSig = getField(r, "NextSignal", "ResRouteNextSignal")
+				self.NextSignalLink = nextSig and self.NextSignals[nextSig] or nil
+			else
+				self.NextSignalLink = nil
+			end
 		end
 	end
-	if self.NextSignalLink == nil then
-		if self.Occupied then
-			self.NextSignalLink = self
-			self.FreeBS = 0
-			--self.Route = 1
-		end
+
+	if self.NextSignalLink == nil and self.Occupied then
+		self.NextSignalLink = self
+		self.FreeBS = 0
 	end
-	if self.Routes[self.Route] then
-		if self.Routes[self.Route or 1].Repeater then
-			self.RealName = IsValid(self.NextSignalLink) and self.NextSignalLink.RealName or self.Name
-		else
-			self.RealName = self.Name
-		end
-		if self.Routes[self.Route or 1].Repeater then
+
+	local activeRouteObj = self.Routes[self.Route]
+	if activeRouteObj then
+		if activeRouteObj.Repeater then
 			self.RealName = IsValid(self.NextSignalLink) and self.NextSignalLink.Name or self.Name
 			self.ARSSpeedLimit = IsValid(self.NextSignalLink) and self.NextSignalLink.ARSSpeedLimit or 1
 			self.ARSNextSpeedLimit = IsValid(self.NextSignalLink) and self.NextSignalLink.ARSNextSpeedLimit or 1
 			self.FreeBS = IsValid(self.NextSignalLink) and self.NextSignalLink.FreeBS or 0
-		elseif self.Routes[self.Route].ARSCodes then
-			local ARSCodes = self.Routes[self.Route].ARSCodes
-			self.ARSNextSpeedLimit = IsValid(self.NextSignalLink) and self.NextSignalLink.ARSSpeedLimit or tonumber(ARSCodes[1])
-			self.ARSSpeedLimit = tonumber(ARSCodes[math.min(#ARSCodes, self.FreeBS+1)]) or 0
-			if self.AODisabled and self.ARSSpeedLimit ~= 2 then self.AODisabled = false end
-			if (self.InvationSignal or self.AODisabled) and self.ARSSpeedLimit == 2 then 
-				self.ARSSpeedLimit = 0 self.SPB_325Hz = true 
+		else
+			self.RealName = self.Name
+			local ARSCodes = (self.OPFTrue == true) and self.OPFARSCodes or getField(activeRouteObj, "ARSCodes", "ResRouteARSCodes")
+			if ARSCodes then
+				self.ARSNextSpeedLimit = IsValid(self.NextSignalLink) and self.NextSignalLink.ARSSpeedLimit or tonumber(ARSCodes[1])
+				self.ARSSpeedLimit = tonumber(ARSCodes[math.min(#ARSCodes, self.FreeBS + 1)]) or 0
+				if self.AODisabled and self.ARSSpeedLimit ~= 2 then self.AODisabled = false end
+				if (self.InvationSignal or self.AODisabled) and self.ARSSpeedLimit == 2 then
+					self.ARSSpeedLimit = 0
+					self.SPB_325Hz = true
+				end
 			end
 		end
 	end
+
 	if self.NextSignalLink ~= false and (self.Occupied or not self.NextSignalLink or not self.NextSignalLink.FreeBS) then
-		if self.Routes[self.Route or 1].Manual then self.Routes[self.Route or 1].IsOpened = false end
+		local r = self.Routes[self.Route or 1]
+		if r and r.Manual then r.IsOpened = false end
 	end
 end
+
 
 function ENT:Think(my)
 	if self.PostInitalized then return end
@@ -550,6 +801,16 @@ function ENT:Think(my)
 		self:SetNW2Float("Pos",pos and pos.x or 0)
 		self:SetNW2Int("PosID",pos and pos.path and pos.path.id or 0)
 
+		local activeResIdx = nil
+		local curRouteIdx = self.Route or -1
+		if self.Routes and self.Routes[self.Route] and self.Routes[self.Route].ResIsOpened then
+			activeResIdx = self.Routes[self.Route].ActiveResIndex or 1
+		end
+
+		self:SetNW2Int("CurrentRoute", curRouteIdx)
+		self:SetNW2Int("CurrentResRoute", activeResIdx or 0)
+		self:SetNW2String("CurrentRouteLabel", activeResIdx and (curRouteIdx .. "." .. activeResIdx) or tostring(curRouteIdx))
+
 		self:SetNW2Bool("CurrentRoute",self.Route or -1)
 		self:SetNW2Bool("Occupied",self.Occupied)
 		self:SetNW2Int("ArsThis",self.ARSSpeedLimit)
@@ -586,9 +847,11 @@ function ENT:Think(my)
 		--end
 		self.RouteNumberOverrite = nil
 		local number = ""
-		local IndValue = self.Routes[self.Route or 1].Ind or ""
-		local EnRouValue = self.Routes[self.Route or 1].EnRou or false
-		local NSRou = self.Routes[self.Route or 1].NSRou or ""
+		local Route = self.Routes[self.Route or 1]
+		local activeRes = Route.ResIsOpened and GetActiveResRoute(Route) or nil
+		local IndValue   = (activeRes and activeRes.Ind and activeRes.Ind ~= "") and activeRes.Ind or (Route.Ind or "")
+		local EnRouValue = (activeRes and activeRes.EnRou ~= nil) and activeRes.EnRou or (Route.EnRou or false)
+		local NSRou      = (activeRes and activeRes.NSRou and activeRes.NSRou ~= "") and activeRes.NSRou or (Route.NSRou or "")
 		local NextSig = ""
 		if NSRou != "" then
 			NextSig = Metrostroi.SignalEntitiesByName[NSRou]
@@ -658,34 +921,56 @@ function ENT:Think(my)
 
 		self.AutoEnabled = false
 		self.Red = nil
-		if not self.Routes[self.Route or 1].Lights then return end
 		local Route = self.Routes[self.Route or 1]
+		local activeRes = Route.ResIsOpened and GetActiveResRoute(Route) or nil
 		local index = 1
 		local offset = self.RenderOffset[self.SignalType] or Vector(0,0,0)
 		self.Sig = ""
 		self.Colors = ""
+		local resLights = activeRes and activeRes.Lights
+		local hasResLights = resLights and resLights ~= ""
+
+		if Route.ResIsOpened then
+			if not hasResLights and (not Route.Lights or Route.Lights == "") then return end
+		else
+			if not Route.Lights or Route.Lights == "" then return end
+		end
+
+		local currentExploded = {}
+		if self.OPFTrue == true and self.OPFValue and self.OPFLights then
+			currentExploded = string.Explode("-", self.OPFLights)
+		elseif Route.ResIsOpened and hasResLights then
+			currentExploded = activeRes.LightsExploded or string.Explode("-", resLights)
+		else
+			currentExploded = Route.LightsExploded or (Route.Lights and string.Explode("-", Route.Lights) or {})
+		end
 		for k,v in ipairs(self.Lenses) do
-			if self.Routes[self.Route or 1].Repeater and IsValid(self.NextSignalLink) and (not self.Routes[self.Route or 1].Lights or self.Routes[self.Route or 1].Lights == "") then
-				break
+			if Route.Repeater and IsValid(self.NextSignalLink) then
+				if Route.ResIsOpened then
+					if not hasResLights and (not Route.Lights or Route.Lights == "") then break end
+				elseif not Route.Lights or Route.Lights == "" then
+					break
+				end
 			end
 			for i = 1, #v do
 				local char = v:sub(i, i) 
 				if char == "X" then
 					self.Sig = self.Sig .. "0"
 				else
-					local LightID = IsValid(self.NextSignalLink) and math.min(#Route.LightsExploded, self.FreeBS + 1) or 1
+					local LightID = IsValid(self.NextSignalLink) and math.min(#currentExploded, self.FreeBS + 1) or 1
 					local AverageState =
-						Route.LightsExploded[LightID]:find(tostring(index)) or 
+						currentExploded[LightID]:find(tostring(index)) or 
 						((char == "W" and self.InvationSignal and self.GoodInvationSignal == index) and 1 or 0)
 					local MustBlink =
 						(char == "W" and self.InvationSignal and self.GoodInvationSignal == index) or 
-						(AverageState > 0 and Route.LightsExploded[LightID][AverageState + 1] == "b")
+						(AverageState > 0 and currentExploded[LightID][AverageState + 1] == "b")
+
 					self.Sig = self.Sig .. (AverageState > 0 and (MustBlink and 2 or 1) or 0)
 					if AverageState > 0 then
 						if self.GoodInvationSignal ~= index then 
 							self.Colors = self.Colors .. (MustBlink and char:lower() or char:upper()) 
 						end
-						if char == "R" then 
+						if char == "R" then
 							self.AutoEnabled = not self.NonAutoStop
 							self.Red = true
 						end
@@ -762,7 +1047,6 @@ function ENT:Think(my)
 	self:NextThink(CurTime() + 0.75)
 	return true
 end
-
 --Net functions
 --Send update, if parameters have been changed
 function ENT:SendUpdate(ply)
@@ -771,15 +1055,23 @@ function ENT:SendUpdate(ply)
 		net.WriteInt(self.SignalType or 0, 4)
 		net.WriteString(self.Name or "NOT LOADED")
 		net.WriteString(self.ARSOnly and "ARSOnly" or self.LensesStr)
-		net.WriteString((self.SignalType == 0 or self.SignalType == 5) and self.RouteNumberSetup or "")
+		net.WriteString((self.SignalType == 0 or self.SignalType == 5 or self.SignalType == 7) and self.RouteNumberSetup or "")
 		net.WriteBool(self.Left)
-		net.WriteBool(self.BigLetter)
+		net.WriteBool(self.BigLetter or false)
+		net.WriteBool(self.StationTrack or false)
+		net.WriteBool(self.RCAutostop or false)
+		net.WriteBool(self.NovosibSig or false)
+		net.WriteBool(self.SPbSig or false)
+		net.WriteBool(self.RCMirror or false)
+		net.WriteBool(self.Shield or false)
+		net.WriteBool(self.Cap or false)
 		net.WriteBool(self.Double)
 		net.WriteBool(self.DoubleL)
 		net.WriteBool(not self.NonAutoStop)
+		net.WriteBool(self.NewAutostop or false)
+		net.WriteFloat(self.NewAuDistance or 1)
 		net.WriteString(self.BoxName or "")
 		net.WriteString(self.BoxNameStart or "")
-		net.WriteBool(self.StationTrack)
 	if ply then net.Send(ply) else net.Broadcast() end
 end
 

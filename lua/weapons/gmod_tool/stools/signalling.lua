@@ -59,27 +59,38 @@ function TOOL:SpawnSignal(ply,trace,param)
 	end
 	if param == 2 then
 		if not ent then return end
-		self.Signal.Type = ent.SignalType + 1
-		self.Signal.Name = ent.Name
-		self.Signal.BoxName = ent.BoxName
-		self.Signal.BoxNameStart = ent.BoxNameStart
-		self.Signal.StationTrack = ent.StationTrack
-		self.Signal.StationBox = ent.StationBox
-		self.Signal.Lenses = ent.LensesStr
-		self.Signal.RouteUnused =   ent.RouteUnused
-		self.Signal.RouteNumberSetup =  ent.RouteNumberSetup
-		self.Signal.IsolateSwitches = ent.IsolateSwitches
-		self.Signal.RS_325Hz = ent.RS_325Hz
-		self.Signal.SPB_325Hz = ent.SPB_325Hz
-		self.Signal.TwoToSix = ent.TwoToSix
-		self.Signal.ARSOnly = ent.ARSOnly
-		self.Signal.NonAutoStop = ent.NonAutoStop
-		self.Signal.PassOcc = ent.PassOcc
-		self.Signal.Routes = ent.Routes
-		self.Signal.BigLetter = ent.BigLetter
-		self.Signal.Left = ent.Left
-		self.Signal.Double = ent.Double
-		self.Signal.DoubleL = ent.DoubleL
+		self.Signal.Type				=	ent.SignalType + 1
+		self.Signal.Name				=	ent.Name
+		self.Signal.BoxName				=	ent.BoxName
+		self.Signal.BoxNameStart		=	ent.BoxNameStart
+		self.Signal.StationBox			=	ent.StationBox
+		self.Signal.Lenses				=	ent.LensesStr
+		self.Signal.RouteUnused			=	ent.RouteUnused
+		self.Signal.RouteNumberSetup	=	ent.RouteNumberSetup
+		self.Signal.RS_325Hz			=	ent.RS_325Hz
+		self.Signal.SPB_325Hz			=	ent.SPB_325Hz
+		self.Signal.TwoToSix			=	ent.TwoToSix
+		self.Signal.ARSOnly				=	ent.ARSOnly
+		self.Signal.NewAutostop			=	ent.NewAutostop
+		self.Signal.NewAuDistance		=	ent.NewAuDistance
+		self.Signal.PassOcc				=	ent.PassOcc
+		self.Signal.Routes				=	ent.Routes
+		self.Signal.BigLetter			=	ent.BigLetter
+		self.Signal.StationTrack		=	ent.StationTrack
+		--self.Signal.RCAutostop			=	ent.RCAutostop
+		--self.Signal.NovosibSig			=	ent.NovosibSig
+		--self.Signal.SPbSig				=	ent.SPbSig
+		--self.Signal.RCMirror			=	ent.RCMirror
+		--self.Signal.Shield				=	ent.Shield
+		--self.Signal.Cap					=	ent.Cap
+		self.Signal.Left				=	ent.Left
+		self.Signal.Double				=	ent.Double
+		self.Signal.DoubleL				=	ent.DoubleL
+		self.Signal.OPFValue			=	ent.OPFValue
+		self.Signal.OPFName				=	ent.OPFName
+		self.Signal.OPFNextSignal		=	ent.OPFNextSignal
+		self.Signal.OPFLights			=	ent.OPFLights
+		self.Signal.OPFARSCodes			=	ent.OPFARSCodes
 		net.Start("metrostroi-stool-signalling")
 			net.WriteUInt(0,8)
 			net.WriteTable(self.Signal)
@@ -101,33 +112,57 @@ function TOOL:SpawnSignal(ply,trace,param)
 					undo.SetPlayer(ply)
 				undo.Finish()
 			end
-			ent.SignalType = self.Signal.Type-1
-			ent.ARSOnly = self.Signal.ARSOnly
-			ent.Name = self.Signal.Name
-			ent.BoxName = self.Signal.BoxName
-			ent.BoxNameStart = self.Signal.BoxNameStart
-			ent.StationTrack = self.Signal.StationTrack
-			ent.StationBox = self.Signal.StationBox
-			ent.LensesStr = self.Signal.Lenses
-			ent.RouteUnused =   self.Signal.RouteUnused
-			ent.RouteNumberSetup =  self.Signal.RouteNumberSetup
-			ent.IsolateSwitches = self.Signal.IsolateSwitches
-			ent.RS_325Hz = self.Signal.RS_325Hz
-			ent.SPB_325Hz = self.Signal.SPB_325Hz
-			ent.NonAutoStop = self.Signal.NonAutoStop
-			ent.TwoToSix = self.Signal.TwoToSix
-			ent.Routes = self.Signal.Routes
-			ent.Left = self.Signal.Left
-			ent.BigLetter = self.Signal.BigLetter
-			ent.Double = self.Signal.Double
-			ent.DoubleL = self.Signal.DoubleL
-			ent.Lenses = string.Explode("-",ent.LensesStr)
-			ent.PassOcc = self.Signal.PassOcc
-			ent.InS = nil
+			ent.SignalType			=	self.Signal.Type-1
+			ent.ARSOnly				=	self.Signal.ARSOnly
+			ent.Name				=	self.Signal.Name
+			ent.BoxName				=	self.Signal.BoxName
+			ent.BoxNameStart		=	self.Signal.BoxNameStart
+			ent.StationBox			=	self.Signal.StationBox
+			ent.LensesStr			=	self.Signal.Lenses
+			ent.RouteUnused			=	self.Signal.RouteUnused
+			ent.RouteNumberSetup	=	self.Signal.RouteNumberSetup
+			ent.IsolateSwitches		=	self.Signal.IsolateSwitches
+			ent.RS_325Hz			=	self.Signal.RS_325Hz
+			ent.SPB_325Hz			=	self.Signal.SPB_325Hz
+			ent.NewAutostop			=	self.Signal.NewAutostop
+			ent.NewAuDistance		=	self.Signal.NewAuDistance
+			ent.TwoToSix			=	self.Signal.TwoToSix
+			ent.Routes				=	self.Signal.Routes
+			ent.Left				=	self.Signal.Left
+			ent.BigLetter			=	self.Signal.BigLetter
+			ent.StationTrack		=	self.Signal.StationTrack
+			--ent.RCAutostop			=	self.Signal.RCAutostop
+			--ent.NovosibSig			=	self.Signal.NovosibSig
+			--ent.SPbSig				=	self.Signal.SPbSig
+			--ent.RCMirror			=	self.Signal.RCMirror
+			--ent.Shield				=	self.Signal.Shield
+			--ent.Cap					=	self.Signal.Cap
+			ent.Double				=	self.Signal.Double
+			ent.DoubleL				=	self.Signal.DoubleL
+			ent.Lenses				=	string.Explode("-",ent.LensesStr)
+			ent.PassOcc				=	self.Signal.PassOcc
+			ent.NonAutoStop			=	true
+			ent.InS					=	nil
+			ent.OPFValue			=	self.Signal.OPFValue
+			ent.OPFName				=	self.Signal.OPFName
+			ent.OPFNextSignal		=	self.Signal.OPFNextSignal
+			ent.OPFLights			=	self.Signal.OPFLights
+			ent.OPFARSCodes			=	self.Signal.OPFARSCodes
 			ent:SendUpdate()
 			for i = 1,#ent.Lenses do
 				if ent.Lenses[i]:find("W") then
 					ent.InS = i
+				end
+			end
+			if self.Signal.NewAutostop then 
+				self:SpawnAutostop(ply,trace,param,ent.Name,ent.NewAutostop) 
+			else
+				local entlist = ents.FindInSphere(trace.HitPos,(self.Type == 3 and self.Auto.Type == 5) and 192 or 64)
+				for k,v in pairs(entlist) do
+					PrintTable(entlist)
+					if v:GetClass() == "gmod_track_autostop_msa" then
+						if IsValid(v) then SafeRemoveEntity(v) end
+					end
 				end
 			end
 			Metrostroi.UpdateSignalEntities()
@@ -400,59 +435,109 @@ function TOOL:SpawnAutoPlate(ply,trace,param)
 		return ent
 	end
 end
-function TOOL:SpawnAutostop(ply,trace,param)
-	local pos = trace.HitPos
-	local tr = Metrostroi.RerailGetTrackData(trace.HitPos,ply:GetAimVector())
-	if not tr then return end
-	local ent
-	local found = false
-	local entlist = ents.FindInSphere(pos,64)
-	for k,v in pairs(entlist) do
-		if v:GetClass() == "gmod_track_autostop_msa" then
-			ent = v
-			found = true
-		end
-	end
-	local name = ""
-	local speed = 0
+function TOOL:SpawnAutostop(ply,trace,param,entName,NewAutostop,SignalType)
+    local tr = Metrostroi.RerailGetTrackData(trace.HitPos, ply:GetAimVector())
+    if not tr then return end
+    local distanceInMeters = self.Signal and self.Signal.NewAuDistance or 20
+    local unitsPerMeter = 52.5
+    local offsetDistance = distanceInMeters * unitsPerMeter
+    
+    local finalPos = trace.HitPos
+    local currentTrack = tr 
 
-	if self.Autostop.Type == 1 then
-		name = self.Autostop.SignalLink or ""
-		speed = 0
-	elseif self.Autostop.Type == 2 or self.Autostop.Type == 4 then
-		name = ""
-		speed = self.Autostop.MaxSpeed or 0
-	end
-	if param == 2 then
-		if not ent then return end
-		self.Autostop.SignalLink = ent.ASSignalLink
-		self.Autostop.MaxSpeed = ent.ASMaxSpeed
-		self.Autostop.Type = ent.ASType
-		net.Start("metrostroi-stool-signalling")
-			net.WriteUInt(3,8)
-			net.WriteTable(self.Autostop)
-		net.Send(self:GetOwner())
-	else
-		if not ent then ent = ents.Create("gmod_track_autostop_msa") end
-		if IsValid(ent) then
-			if param ~= 2 then
-				ent:SetPos(tr.centerpos - tr.up * 9.5)
-				ent:SetAngles((-tr.right):Angle())
-			end
-			if not found then
-				ent:Spawn()
-				undo.Create("signalling")
-					undo.AddEntity(ent)
-					undo.SetPlayer(ply)
-				undo.Finish()
-			end
-			ent.ASSignalLink = name
-			ent.ASMaxSpeed = speed
-			ent.ASType = self.Autostop.Type
-			ent:SendUpdate()
-		end
-		return ent
-	end
+    if NewAutostop then
+        local currentPos = tr.centerpos
+        local step = 20 
+        local accumulatedDist = 0
+        local directionSign = 1
+        if offsetDistance < 0 then
+            directionSign = -1
+            offsetDistance = math.abs(offsetDistance)
+        end
+
+        while accumulatedDist < offsetDistance do
+            local nextStep = math.min(step, offsetDistance - accumulatedDist)
+            local targetPos = currentPos - (currentTrack.forward * nextStep * directionSign)
+            
+            local nextTrack = Metrostroi.RerailGetTrackData(targetPos, currentTrack.forward)
+            
+            if nextTrack then
+                currentTrack = nextTrack
+                currentPos = currentTrack.centerpos
+            else
+                currentPos = targetPos 
+            end
+            
+            accumulatedDist = accumulatedDist + nextStep
+        end
+        finalPos = currentPos - (currentTrack.up * 9.5)
+    else
+        finalPos = tr.centerpos - (tr.up * 9.5)
+    end
+
+    local ent
+    local found = false
+    local entlist = ents.FindInSphere(finalPos, 64)
+    for k,v in pairs(entlist) do
+        if v:GetClass() == "gmod_track_autostop_msa" then
+            ent = v
+            found = true
+        end
+    end
+
+    local name = ""
+    local speed = 0
+    local autype = self.Autostop and self.Autostop.Type or 1
+    if self.Autostop then
+        if self.Autostop.Type == 1 then
+            name = self.Autostop.SignalLink or ""
+            speed = 0
+        elseif self.Autostop.Type == 2 or self.Autostop.Type == 4 then
+            name = ""
+            speed = self.Autostop.MaxSpeed or 0
+        end
+    end
+
+    if param == 2 then
+        if not ent then return end
+        self.Autostop.SignalLink = ent.ASSignalLink
+        self.Autostop.MaxSpeed = ent.ASMaxSpeed
+        self.Autostop.Type = ent.ASType
+        net.Start("metrostroi-stool-signalling")
+            net.WriteUInt(3,8)
+            net.WriteTable(self.Autostop)
+        net.Send(self:GetOwner())
+    else
+        if not ent then ent = ents.Create("gmod_track_autostop_msa") end
+        if IsValid(ent) then
+            if param != 2 then
+                ent:SetPos(finalPos)
+				local trackAngles = currentTrack.forward:AngleEx(currentTrack.up)
+				trackAngles:RotateAroundAxis(trackAngles:Up(), 90)
+				ent:SetAngles(trackAngles)
+            end
+            if not found then
+                ent:Spawn()
+                undo.Create("signalling")
+                    undo.AddEntity(ent)
+                    undo.SetPlayer(ply)
+                undo.Finish()
+            end
+            if NewAutostop then
+                name = entName
+                speed = 0
+                autype = 1
+            end
+            ent.ASSignalLink = name
+            ent.ASMaxSpeed = speed
+            ent.ASType = autype
+            if ent.LinkToSignal then 
+                ent:LinkToSignal() 
+            end
+            ent:SendUpdate()
+        end
+        return ent
+    end
 end
 function TOOL:SpawnKGU(ply, trace, param)
 	local pos = trace.HitPos
@@ -539,8 +624,16 @@ function TOOL:RightClick(trace)
 	local entlist = ents.FindInSphere(trace.HitPos,(self.Type == 3 and self.Auto.Type == 5) and 192 or 64)
 	for k,v in pairs(entlist) do
 		if v:GetClass() == "gmod_track_signal" and self.Type == 1 then
-			if IsValid(v) then SafeRemoveEntity(v) end
-		end
+            if IsValid(v) then
+                for _, as in pairs(ents.FindByClass("gmod_track_autostop_msa")) do
+                    if IsValid(as) and as.ASSignalLink == v.Name then
+                        SafeRemoveEntity(as)
+                    end
+                end
+
+                SafeRemoveEntity(v) 
+            end
+        end
 		if v:GetClass() == "gmod_track_switch" then
 			if IsValid(v) then SafeRemoveEntity(v) end
 		end
@@ -770,7 +863,7 @@ function TOOL:BuildCPanelCustom()
 							NewValue = NewValue..((self:GetValue()[i] or ""):upper():match("[RYGWBMX-]") or "")
 						end
 						local NewValueT = string.Explode("-",NewValue)
-						local maxval = tool.Signal.Type == 3 and 4 or (tool.Signal.Type == 6 and 6 or 3)
+						local maxval = tool.Signal.Type == 3 and 4 or (tool.Signal.Type == 6 and 8 or 3)
 						for id,text in ipairs(NewValueT) do
 							if id > 4 then
 								for i = 5,#NewValueT do
@@ -859,7 +952,7 @@ function TOOL:BuildCPanelCustom()
 				VRoutT:SetEnterAllowed(false)
 				function VRoutT:OnChange()
 					local oldval = self:GetValue()
-					local NewValue = oldval:match("[1-4DABVGEIKMNPWFLRXQZdabvgeikmnpwflrxqz]+") or ""
+					local NewValue = oldval:match("[1-4DABVGEIKMNPWFLRXQZdabvgeikmnpwflrxqz*]+") or ""
 					NewValue = NewValue:gsub("[A-Za-z]", function(c)
 						return c:match("[DKdk]") and c or c:upper()
 					end)
@@ -911,23 +1004,43 @@ function TOOL:BuildCPanelCustom()
 					tool:SendSettings()
 					tool:BuildCPanelCustom()
 				end
+			if not tool.Signal.ARSOnly then
+				local VNewAu = CPanel:CheckBox(AutostopNew)
+					VNewAu:SetTooltip(AutostopNew_Des)
+					VNewAu:SetValue(tool.Signal.NewAutostop or false)
+					function VNewAu:OnChange()
+						tool.Signal.NewAutostop = self:GetChecked()
+						if self:GetChecked() and not tool.Signal.NewAuDistance then
+							tool.Signal.NewAuDistance = 1.4
+						end
+						tool:SendSettings()
+						tool:BuildCPanelCustom()
+					end 
+				if tool.Signal.NewAutostop then
+					local VNewAuD = CPanel:NumSlider(AutostopNewDist, nil, -1, 25, 1)
+						VNewAuD:SetTooltip(AutostopNewDist_Des)
+						VNewAuD:SetValue(tool.Signal.NewAuDistance or 1.4)
+						VNewAuD.OnValueChanged = function(slider, num)
+							tool.Signal.NewAuDistance = num
+							tool:SendSettings()
+						end
+				end
+			else
+				if tool.Signal.NewAutostop then
+					tool.Signal.NewAutostop = false
+					tool:SendSettings()
+				end
+			end
 		else
+			if tool.Signal.NewAutostop then
+				tool.Signal.NewAutostop = false
+				tool:SendSettings()
+			end
 			if tool.Signal.ARSOnly then
 				tool.Signal.ARSOnly = false
 				tool:SendSettings()
 			end
 		end
-		local VAuStC = CPanel:CheckBox(Autostop)
-			VAuStC:SetTooltip(Autostop_Des)
-			if tool.Signal.NonAutoStop ~= nil then
-				VAuStC:SetValue(not tool.Signal.NonAutoStop)
-			else
-				VAuStC:SetValue(true)
-			end
-			function VAuStC:OnChange()
-				tool.Signal.NonAutoStop = not self:GetChecked()
-				tool:SendSettings()
-			end
 		local VDepC = CPanel:CheckBox(TandS)
 			VDepC:SetTooltip(TandS_Des)
 			VDepC:SetValue(tool.Signal.TwoToSix or false)
@@ -978,6 +1091,14 @@ function TOOL:BuildCPanelCustom()
 				tool:BuildCPanelCustom()
 			end
 		if tool.Signal.Add_Custom == true then
+			local VStationTrackC = false 
+			--local VRCASTP	= false 
+			--local VNSKSig	= false
+			--local VSPBSig	= false
+			--local VRCMIR	= false
+			--local VShSig	= false
+			--local VCapSig	= false
+
 			local VBigLC = CPanel:CheckBox(Big_Letter)
 				VBigLC:SetTooltip(Big_Letter_Des)
 				VBigLC:SetValue(tool.Signal.BigLetter or false)
@@ -986,169 +1107,498 @@ function TOOL:BuildCPanelCustom()
 					tool:SendSettings()
 					tool:BuildCPanelCustom()
 				end
-			local VStationTrackC = CPanel:CheckBox(RC_ST_Number)
-				VStationTrackC:SetTooltip(RC_ST_Number_Des)
-				VStationTrackC:SetValue(tool.Signal.StationTrack or false)
-				function VStationTrackC:OnChange()
-					tool.Signal.StationTrack = self:GetChecked()
+			if tool.Signal.ARSOnly then
+				VRCASTP = false
+				local VStationTrackC = CPanel:CheckBox(RC_ST_Number)
+					VStationTrackC:SetTooltip(RC_ST_Number_Des)
+					VStationTrackC:SetValue(tool.Signal.StationTrack or false)
+					function VStationTrackC:OnChange()
+						tool.Signal.StationTrack = self:GetChecked()
+						tool:SendSettings()
+						tool:BuildCPanelCustom()
+					end
+			--else
+			--	VStationTrackC = false
+			--	local VRCASTP = CPanel:CheckBox(RC_Autostop)
+			--		VRCASTP:SetTooltip(RC_Autostop_Des)
+			--		VRCASTP:SetValue(tool.Signal.RCAutostop or false)
+			--		function VRCASTP:OnChange()
+			--			tool.Signal.RCAutostop = self:GetChecked()
+			--			tool:SendSettings()
+			--			tool:BuildCPanelCustom()
+			--		end
+			end
+			--if tool.Signal.Type == 6 then
+			--	VNSKSig = CPanel:CheckBox(NovosibS)
+			--	VNSKSig:SetTooltip(NovosibS_Des)
+			--	VNSKSig:SetValue(tool.Signal.NovosibSig or false)
+			--	function VNSKSig:OnChange()
+			--		tool.Signal.NovosibSig = self:GetChecked()
+			--		tool:SendSettings()
+			--		tool:BuildCPanelCustom()
+			--	end
+			--	VRCMIR = CPanel:CheckBox(RCMirror)
+			--	VRCMIR:SetTooltip(RCMirror_Des)
+			--	VRCMIR:SetValue(tool.Signal.RCMirror or false)
+			--	function VRCMIR:OnChange()
+			--		tool.Signal.RCMirror = self:GetChecked()
+			--		tool:SendSettings()
+			--		tool:BuildCPanelCustom()
+			--	end
+			--	VShSig = CPanel:CheckBox(Shield)
+			--	VShSig:SetTooltip(Shield_Des)
+			--	VShSig:SetValue(tool.Signal.Shield or false)
+			--	function VShSig:OnChange()
+			--		tool.Signal.Shield = self:GetChecked()
+			--		tool:SendSettings()
+			--		tool:BuildCPanelCustom()
+			--	end
+			--	VCapSig = CPanel:CheckBox(Cap)
+			--	VCapSig:SetTooltip(Cap_Des)
+			--	VCapSig:SetValue(tool.Signal.Cap or false)
+			--	function VCapSig:OnChange()
+			--		tool.Signal.Cap = self:GetChecked()
+			--		tool:SendSettings()
+			--		tool:BuildCPanelCustom()
+			--	end
+			--	VSPBSig = false
+			--	tool.Signal.SPbSig = false
+			--elseif tool.Signal.Type == 8 then
+			--	VSPBSig = CPanel:CheckBox(SPbS)
+			--	VSPBSig:SetTooltip(SPbS_Des)
+			--	VSPBSig:SetValue(tool.Signal.SPbSig or false)
+			--	function VSPBSig:OnChange()
+			--		tool.Signal.SPbSig = self:GetChecked()
+			--		tool:SendSettings()
+			--		tool:BuildCPanelCustom()
+			--	end
+			--	VRCMIR = CPanel:CheckBox(RCMirror)
+			--	VRCMIR:SetTooltip(RCMirror_Des)
+			--	VRCMIR:SetValue(tool.Signal.RCMirror or false)
+			--	function VRCMIR:OnChange()
+			--		tool.Signal.RCMirror = self:GetChecked()
+			--		tool:SendSettings()
+			--		tool:BuildCPanelCustom()
+			--	end
+			--	VNSKSig = false
+			--	VShSig = false
+			--	VCapSig = false
+			--	tool.Signal.NovosibSig = false
+			--	tool.Signal.Shield = false
+			--	tool.Signal.Cap = false
+			--else
+			--	VNSKSig = false
+			--	VSPBSig = false
+			--	VRCMIR = false
+			--	VShSig = false
+			--	VCapSig = false
+			--	tool.Signal.NovosibSig = false
+			--	tool.Signal.SPbSig = false
+			--	tool.Signal.RCMirror = false
+			--	tool.Signal.Shield = false
+			--	tool.Signal.Cap = false
+			--end
+		end
+		local AddOPF = CPanel:Button(OPFValue)
+		local function UpdateButtonVisuals() AddOPF:SetText(OPFValue) end
+		UpdateButtonVisuals(AddOPF, tool.Signal.Add_OPF)
+		AddOPF.DoClick = function(self)
+			tool.Signal.Add_OPF = not tool.Signal.Add_OPF
+			tool:SendSettings()
+			UpdateButtonVisuals(self, tool.Signal.Add_OPF)
+			tool:BuildCPanelCustom()
+			end
+		if tool.Signal.Add_OPF == true then
+			--Галочка ОРЧ (отключение разрешающей частоты)
+			local VEnRouC = CPanel:CheckBox(OPFValue)
+				VEnRouC:SetTooltip(OPFValue_Des)
+				VEnRouC:SetValue(tool.Signal.OPFValue or false)
+				VEnRouC.OnChange = function(s, val)
+					tool.Signal.OPFValue = val
 					tool:SendSettings()
-					tool:BuildCPanelCustom()
+					self:BuildCPanelCustom()
 				end
+			if tool.Signal.OPFValue then
+				--Команда
+				local VRNT, VRNN = CPanel:TextEntry(OPFName)
+					VRNT:SetTooltip(OPFName_Des)
+					VRNT:SetUpdateOnType(true)
+					VRNT:SetText(tool.Signal.OPFName or "")
+					VRNT.OnValueChange = function(s, val)
+						tool.Signal.OPFName = val
+						tool:SendSettings()
+					end
+				--Следующий светофор
+				local VNexT, VNexN = CPanel:TextEntry(OPFNS)
+					VNexT:SetTooltip(OPFNS_Des)
+					VNexT:SetUpdateOnType(true)
+					VNexT:SetText(tool.Signal.OPFNextSignal or "")
+					VNexT.OnValueChange = function(s, val)
+						local pos = s:GetCaretPos()
+						local NewValue = val:gsub("[^%w%s*/]", ""):gsub("[A-Za-z]", function(c)
+							return c:match("[isIS]") and c or c:upper()
+						end)
+						tool.Signal.OPFNextSignal = NewValue
+						if val != NewValue then
+							s:SetText(NewValue)
+							s:SetCaretPos(math.min(pos, #NewValue))
+						end
+						tool:SendSettings()
+					end
+				--Линзы
+				if not tool.Signal.ARSOnly then
+					local VLighT, VLighN = CPanel:TextEntry(OPFLenses)
+						VLighT:SetTooltip(OPFLenses_Des)
+						VLighT:SetUpdateOnType(true)
+						VLighT:SetText(tool.Signal.OPFLights or "")
+						VLighT.OnValueChange = function(s, val)
+							local NewValue = val:gsub("[^%d%-b]", "")
+							tool.Signal.OPFLights = NewValue
+							if val != NewValue then s:SetText(NewValue) end
+							tool:SendSettings()
+						end
+				end
+				--АРС
+				local VARST, VARSN = CPanel:TextEntry(OPFARS)
+					VARST:SetTooltip(OPFARS_Des)
+					VARST:SetUpdateOnType(true)
+					VARST:SetText(tool.Signal.OPFARSCodes or "")
+					VARST.OnValueChange = function(s, val)
+						local NewValue = val:gsub("[^0124678]", "")
+						tool.Signal.OPFARSCodes = NewValue
+						if val ~= NewValue then
+							local pos = s:GetCaretPos()
+							s:SetText(NewValue)
+							s:SetCaretPos(math.min(pos, #NewValue)) 
+						end
+						tool:SendSettings()
+					end
+			else
+				tool.Signal.OPFName = ""
+				tool.Signal.OPFNextSignal = ""
+				tool.Signal.OPFLights = ""
+				tool.Signal.OPFARSCodes = ""
+			end
+
 		end
 
 		self.RouteListHeight = self.RouteListHeight or 100
 		local RouteList
 		local HeightChoice = vgui.Create("DComboBox")
 		HeightChoice:SetValue(High_Table .. self.RouteListHeight)
-		HeightChoice:AddChoice(High_Table.."075", 75)
-		HeightChoice:AddChoice(High_Table.."100", 100)
-		HeightChoice:AddChoice(High_Table.."150", 150)
-		HeightChoice:AddChoice(High_Table.."250", 250)
+		HeightChoice:AddChoice(High_Table .. "075", 75)
+		HeightChoice:AddChoice(High_Table .. "100", 100)
+		HeightChoice:AddChoice(High_Table .. "150", 150)
+		HeightChoice:AddChoice(High_Table .. "250", 250)
 
 		HeightChoice.OnSelect = function(_, index, name, data)
 			self.RouteListHeight = data
 			if ValidPanel(RouteList) then
 				RouteList:SetTall(data)
 				CPanel:InvalidateLayout(true)
-				CPanel:GetParent():InvalidateLayout(true) 
+				CPanel:GetParent():InvalidateLayout(true)
 			end
 		end
 		CPanel:AddItem(HeightChoice)
-		self.SelectedRoute = self.SelectedRoute or 1
+
+		if type(self.SelectedRoute) ~= "table" then
+			self.SelectedRoute = { routeIdx = tonumber(self.SelectedRoute) or 1, resIdx = nil }
+		end
+
+		local function GetSelectedRouteData()
+			local routes = tool.Signal and tool.Signal.Routes
+			if not routes or #routes == 0 then return nil, nil, nil end
+
+			local sel = self.SelectedRoute
+			local rIdx = math.Clamp(sel.routeIdx or 1, 1, #routes)
+			sel.routeIdx = rIdx
+
+			local mainRoute = routes[rIdx]
+			if sel.resIdx then
+				if mainRoute.ResRoutes and mainRoute.ResRoutes[sel.resIdx] then
+					return mainRoute, mainRoute.ResRoutes[sel.resIdx], true
+				else
+					sel.resIdx = nil
+				end
+			end
+			return mainRoute, mainRoute, false
+		end
+
+		local lineMap = {} -- [lineIndex] = { routeIdx = n, resIdx = n|nil }
+
 		RouteList = vgui.Create("DListView")
 		RouteList:SetTall(self.RouteListHeight)
 		RouteList:SetMultiSelect(false)
-		RouteList:AddColumn("№"):SetFixedWidth(25)
+		RouteList:AddColumn("№"):SetFixedWidth(36)
 		RouteList:AddColumn(Routes_Table)
 		RouteList:AddColumn(Types_Table)
+
 		local function FillRouteList()
 			RouteList:Clear()
+			lineMap = {}
 			if not tool.Signal.Routes then return end
+
+			local selectedLine = nil
+			local lineCounter = 0
+
 			for k, v in ipairs(tool.Signal.Routes) do
 				local typeName = Type_Signal_Route[v.Manual and 2 or v.Repeater and 3 or v.Emer and 4 or 1]
-				RouteList:AddLine(k, v.RouteName or "", typeName)
+				local line = RouteList:AddLine(k, v.RouteName or "", typeName)
+				lineCounter = lineCounter + 1
+				lineMap[lineCounter] = { routeIdx = k, resIdx = nil }
+
+				if self.SelectedRoute.routeIdx == k and not self.SelectedRoute.resIdx then
+					selectedLine = line
+				end
+
+				if v.ResRoutes then
+					for rk, rv in ipairs(v.ResRoutes) do
+						local resNum = string.format("%d.%d", k, rk)
+						local resTypeName = Type_Signal_Route_Res
+						local resLine = RouteList:AddLine(resNum, rv.RouteName or "", resTypeName)
+						lineCounter = lineCounter + 1
+						lineMap[lineCounter] = { routeIdx = k, resIdx = rk }
+
+						for _, col in ipairs(resLine.Columns or {}) do
+							col:SetTextColor(Color(210, 120, 0))
+						end
+
+						if self.SelectedRoute.routeIdx == k and self.SelectedRoute.resIdx == rk then
+							selectedLine = resLine
+						end
+					end
+				end
 			end
-			if tool.Signal.Routes[self.SelectedRoute] then
-				local line = RouteList:GetLine(self.SelectedRoute)
-				if line then RouteList:SelectItem(line) end
+
+			if selectedLine then
+				RouteList:SelectItem(selectedLine)
 			end
 		end
 		FillRouteList()
+
 		RouteList.OnRowSelected = function(_, index)
-			if self.SelectedRoute == index then return end
-			self.SelectedRoute = index
+			local meta = lineMap[index]
+			if not meta then return end
+			if self.SelectedRoute.routeIdx == meta.routeIdx and self.SelectedRoute.resIdx == meta.resIdx then return end
+			self.SelectedRoute = { routeIdx = meta.routeIdx, resIdx = meta.resIdx }
 			self:BuildCPanelCustom()
 		end
 		CPanel:AddItem(RouteList)
 
+		local hasRoutes = tool.Signal.Routes and #tool.Signal.Routes > 0
+		local mainRoute, activeRoute, isResSelected = GetSelectedRouteData()
+
 		local ControlBtnPnl = vgui.Create("DPanel")
 		ControlBtnPnl:SetTall(25)
+
+		local function SetButtonEnabledState(btn, enabled, activeColor)
+			btn:SetEnabled(enabled)
+			btn:SetTextColor(enabled and activeColor or Color(130, 130, 130))
+		end
+
 		local btnUp = vgui.Create("DButton", ControlBtnPnl)
 			btnUp:SetText("▲")
 			btnUp:Dock(LEFT)
 			btnUp:SetWide(20)
+			SetButtonEnabledState(btnUp, hasRoutes, Color(0, 0, 0))
 			btnUp.DoClick = function()
-				local idx = self.SelectedRoute
-				if idx > 1 then
-					local row = table.remove(tool.Signal.Routes, idx)
-					table.insert(tool.Signal.Routes, idx - 1, row)
-					self.SelectedRoute = idx - 1
-					tool:SendSettings()
-					self:BuildCPanelCustom()
+				if not hasRoutes then return end
+				local sel = self.SelectedRoute
+				if sel.resIdx then
+					local resList = mainRoute and mainRoute.ResRoutes
+					if resList and sel.resIdx > 1 then
+						local row = table.remove(resList, sel.resIdx)
+						table.insert(resList, sel.resIdx - 1, row)
+						sel.resIdx = sel.resIdx - 1
+						tool:SendSettings()
+						self:BuildCPanelCustom()
+					end
+				else
+					if sel.routeIdx > 1 then
+						local row = table.remove(tool.Signal.Routes, sel.routeIdx)
+						table.insert(tool.Signal.Routes, sel.routeIdx - 1, row)
+						sel.routeIdx = sel.routeIdx - 1
+						tool:SendSettings()
+						self:BuildCPanelCustom()
+					end
 				end
 			end
+
 		local btnCopy = vgui.Create("DButton", ControlBtnPnl)
 			btnCopy:SetText("")
 			btnCopy:SetIcon("icon16/page_copy.png")
 			btnCopy:Dock(LEFT)
 			btnCopy:DockMargin(1, 0, 0, 0)
 			btnCopy:SetWide(25)
-			btnCopy:SetTextColor(Color(0, 0, 0))
+			SetButtonEnabledState(btnCopy, hasRoutes, Color(0, 0, 0))
 			btnCopy.DoClick = function()
-				if #tool.Signal.Routes != 0 then
-					local idx = self.SelectedRoute
-					local sourceRoute = tool.Signal.Routes[idx]
-					if sourceRoute then
-						local newData = table.Copy(sourceRoute)
-						local insertAt = idx + 1
-						table.insert(tool.Signal.Routes, insertAt, newData)
-						self.SelectedRoute = insertAt
+				if not hasRoutes then return end
+				local sel = self.SelectedRoute
+				if sel.resIdx then
+					local resList = mainRoute and mainRoute.ResRoutes
+					local src = resList and resList[sel.resIdx]
+					if src then
+						local insertAt = sel.resIdx + 1
+						table.insert(resList, insertAt, table.Copy(src))
+						sel.resIdx = insertAt
+						tool:SendSettings()
+						self:BuildCPanelCustom()
+					end
+				else
+					local src = tool.Signal.Routes[sel.routeIdx]
+					if src then
+						local insertAt = sel.routeIdx + 1
+						table.insert(tool.Signal.Routes, insertAt, table.Copy(src))
+						sel.routeIdx = insertAt
+						sel.resIdx = nil
 						tool:SendSettings()
 						self:BuildCPanelCustom()
 					end
 				end
 			end
+
 		local btnDown = vgui.Create("DButton", ControlBtnPnl)
 			btnDown:SetText("▼")
 			btnDown:Dock(LEFT)
 			btnDown:DockMargin(1, 0, 0, 0)
 			btnDown:SetWide(20)
+			SetButtonEnabledState(btnDown, hasRoutes, Color(0, 0, 0))
 			btnDown.DoClick = function()
-				local idx = self.SelectedRoute
-				if idx < #tool.Signal.Routes then
-					local row = table.remove(tool.Signal.Routes, idx)
-					table.insert(tool.Signal.Routes, idx + 1, row)
-					self.SelectedRoute = idx + 1
-					tool:SendSettings()
-					self:BuildCPanelCustom()
+				if not hasRoutes then return end
+				local sel = self.SelectedRoute
+				if sel.resIdx then
+					local resList = mainRoute and mainRoute.ResRoutes
+					if resList and sel.resIdx < #resList then
+						local row = table.remove(resList, sel.resIdx)
+						table.insert(resList, sel.resIdx + 1, row)
+						sel.resIdx = sel.resIdx + 1
+						tool:SendSettings()
+						self:BuildCPanelCustom()
+					end
+				else
+					if sel.routeIdx < #tool.Signal.Routes then
+						local row = table.remove(tool.Signal.Routes, sel.routeIdx)
+						table.insert(tool.Signal.Routes, sel.routeIdx + 1, row)
+						sel.routeIdx = sel.routeIdx + 1
+						sel.resIdx = nil
+						tool:SendSettings()
+						self:BuildCPanelCustom()
+					end
 				end
 			end
+
 		local btnDel = vgui.Create("DButton", ControlBtnPnl)
 			btnDel:SetText(Remove_Route)
 			btnDel:Dock(RIGHT)
 			btnDel:SetWide(75)
-			btnDel:SetTextColor(Color(200, 0, 0))
+			SetButtonEnabledState(btnDel, hasRoutes, Color(200, 0, 0))
 			btnDel.DoClick = function()
-				if tool.Signal.Routes[self.SelectedRoute] then
-					table.remove(tool.Signal.Routes, self.SelectedRoute)
-					self.SelectedRoute = math.max(1, math.min(self.SelectedRoute, #tool.Signal.Routes))
-					if #tool.Signal.Routes == 0 then self.SelectedRoute = 1 end
-					tool:SendSettings()
-					self:BuildCPanelCustom()
+				if not hasRoutes then return end
+				local sel = self.SelectedRoute
+				if sel.resIdx then
+					local resList = mainRoute and mainRoute.ResRoutes
+					if resList and resList[sel.resIdx] then
+						table.remove(resList, sel.resIdx)
+						if #resList == 0 then
+							mainRoute.ResRoutes = nil
+							sel.resIdx = nil
+						else
+							sel.resIdx = math.Clamp(sel.resIdx, 1, #resList)
+						end
+						tool:SendSettings()
+						self:BuildCPanelCustom()
+					end
+				else
+					if tool.Signal.Routes[sel.routeIdx] then
+						table.remove(tool.Signal.Routes, sel.routeIdx)
+						if #tool.Signal.Routes == 0 then
+							self.SelectedRoute = { routeIdx = 1, resIdx = nil }
+						else
+							self.SelectedRoute = {
+								routeIdx = math.Clamp(sel.routeIdx, 1, #tool.Signal.Routes),
+								resIdx = nil
+							}
+						end
+						tool:SendSettings()
+						self:BuildCPanelCustom()
+					end
 				end
 			end
+
 		local btnAdd = vgui.Create("DButton", ControlBtnPnl)
 			btnAdd:SetText(Add_Route)
 			btnAdd:Dock(RIGHT)
 			btnAdd:DockMargin(0, 0, 1, 0)
 			btnAdd:SetWide(75)
-			btnAdd:SetTextColor(Color(0, 120, 0))
+			SetButtonEnabledState(btnAdd, true, Color(0, 120, 0))
 			btnAdd.DoClick = function()
 				if not tool.Signal.Routes then tool.Signal.Routes = {} end
-				local insertAt = #tool.Signal.Routes == 0 and 1 or (self.SelectedRoute + 1)
+				local insertAt = #tool.Signal.Routes == 0 and 1 or (self.SelectedRoute.routeIdx + 1)
 				table.insert(tool.Signal.Routes, insertAt, {
 					Manual = tool.RouteType == 2,
 					Repeater = tool.RouteType == 3,
 					Emer = tool.RouteType == 4,
+					ResRoutes = {},
 				})
-				self.SelectedRoute = insertAt
+				self.SelectedRoute = { routeIdx = insertAt, resIdx = nil }
 				tool:SendSettings()
 				self:BuildCPanelCustom()
 			end
+
+		local btnAddRes = vgui.Create("DButton", ControlBtnPnl)
+			btnAddRes:SetText(Add_Res_Route)
+			btnAddRes:Dock(RIGHT)
+			btnAddRes:DockMargin(0, 0, 1, 0)
+			btnAddRes:SetWide(75)
+			SetButtonEnabledState(btnAddRes, hasRoutes, Color(220, 120, 0))
+			btnAddRes.DoClick = function()
+				if not hasRoutes then return end
+				local targetMain = tool.Signal.Routes[self.SelectedRoute.routeIdx]
+				if not targetMain then return end
+				targetMain.ResRoutes = targetMain.ResRoutes or {}
+
+				local insertAt = self.SelectedRoute.resIdx and (self.SelectedRoute.resIdx + 1) or (#targetMain.ResRoutes + 1)
+				table.insert(targetMain.ResRoutes, insertAt, {})
+				self.SelectedRoute = { routeIdx = self.SelectedRoute.routeIdx, resIdx = insertAt }
+				tool:SendSettings()
+				self:BuildCPanelCustom()
+			end
+
 		CPanel:AddItem(ControlBtnPnl)
-		local i = self.SelectedRoute
-		if tool.Signal.Routes and tool.Signal.Routes[i] then
-			local routeData = tool.Signal.Routes[i]
+
+		if activeRoute then
+			local routeData = activeRoute
 			local CollCat = vgui.Create("DForm")
-			local rou = routeData.Manual and 2 or routeData.Repeater and 3 or routeData.Emer and 4 or 1
-			CollCat:SetLabel((Type_Signal_Route[rou]) .. " #" .. i)
+
+			if isResSelected then
+				local resLabel = Type_Signal_Route_Res
+				CollCat:SetLabel(string.format("%s #%d.%d", resLabel, self.SelectedRoute.routeIdx, self.SelectedRoute.resIdx))
+			else
+				local rou = routeData.Manual and 2 or routeData.Repeater and 3 or routeData.Emer and 4 or 1
+				CollCat:SetLabel((Type_Signal_Route[rou]) .. " #" .. self.SelectedRoute.routeIdx)
+			end
 			CollCat:SetExpanded(true)
-			local VTypeOfRouteI = vgui.Create("DComboBox")
-			VTypeOfRouteI:ChooseOption(Type_Signal_Route[rou], rou)
-			for i1 = 1, #Type_Signal_Route do
-				VTypeOfRouteI:AddChoice(Type_Signal_Route[i1])
+
+			if not isResSelected then
+				local rou = routeData.Manual and 2 or routeData.Repeater and 3 or routeData.Emer and 4 or 1
+				local VTypeOfRouteI = vgui.Create("DComboBox")
+				VTypeOfRouteI:ChooseOption(Type_Signal_Route[rou], rou)
+				for i1 = 1, #Type_Signal_Route do
+					VTypeOfRouteI:AddChoice(Type_Signal_Route[i1])
+				end
+				VTypeOfRouteI.OnSelect = function(_, index, name)
+					routeData.Manual = index == 2
+					routeData.Repeater = index == 3
+					routeData.Emer = index == 4
+					tool:SendSettings()
+					self:BuildCPanelCustom()
+				end
+				CollCat:AddItem(VTypeOfRouteI)
 			end
-			VTypeOfRouteI.OnSelect = function(_, index, name)
-				routeData.Manual = index == 2
-				routeData.Repeater = index == 3
-				routeData.Emer = index == 4
-				tool:SendSettings()
-				self:BuildCPanelCustom()
-			end
-			CollCat:AddItem(VTypeOfRouteI)
-			--Маршрут
-			local VRNT, VRNN = CollCat:TextEntry(Routes)
-				VRNT:SetTooltip(Routes_Des)
+
+			-- Маршрут
+			local VRNT, VRNN = CollCat:TextEntry(isResSelected and ResRouteName or Routes)
+				VRNT:SetTooltip(isResSelected and ResRouteName_Des or Routes_Des)
 				VRNT:SetUpdateOnType(true)
 				VRNT:SetText(routeData.RouteName or "")
 				VRNT.OnValueChange = function(s, val)
@@ -1156,9 +1606,10 @@ function TOOL:BuildCPanelCustom()
 					FillRouteList()
 					tool:SendSettings()
 				end
-			--Следующий светофор
-			local VNexT, VNexN = CollCat:TextEntry(NextSig)
-				VNexT:SetTooltip(NextSig_Des)
+
+			-- Следующий светофор
+			local VNexT, VNexN = CollCat:TextEntry(isResSelected and ResRouteNS or NextSig)
+				VNexT:SetTooltip(isResSelected and ResRouteNS_Des or NextSig_Des)
 				VNexT:SetUpdateOnType(true)
 				VNexT:SetText(routeData.NextSignal or "")
 				VNexT.OnValueChange = function(s, val)
@@ -1167,29 +1618,32 @@ function TOOL:BuildCPanelCustom()
 						return c:match("[isIS]") and c or c:upper()
 					end)
 					routeData.NextSignal = NewValue
-					if val != NewValue then
+					if val ~= NewValue then
 						s:SetText(NewValue)
 						s:SetCaretPos(math.min(pos, #NewValue))
 					end
 					tool:SendSettings()
 				end
-			--Линзы
+
+			-- Линзы
 			if not tool.Signal.ARSOnly then
-				local VLighT, VLighN = CollCat:TextEntry(Lenses_Route)
-					VLighT:SetTooltip(Lenses_Route_Des)
+				local VLighT, VLighN = CollCat:TextEntry(isResSelected and ResRouteLenses or Lenses_Route)
+					VLighT:SetTooltip(isResSelected and ResRouteLenses_Des or Lenses_Route_Des)
 					VLighT:SetUpdateOnType(true)
 					VLighT:SetText(routeData.Lights or "")
 					VLighT.OnValueChange = function(s, val)
 						local NewValue = val:gsub("[^%d%-b]", "")
 						routeData.Lights = NewValue
-						if val != NewValue then s:SetText(NewValue) end
+						if val ~= NewValue then s:SetText(NewValue) end
 						tool:SendSettings()
 					end
 			end
-			--АРС
-			if not routeData.Repeater then
-				local VARST, VARSN = CollCat:TextEntry(ARSC)
-					VARST:SetTooltip(ARSC_Des)
+
+			-- АРС
+			local isRepeater = isResSelected and (mainRoute and mainRoute.Repeater) or routeData.Repeater
+			if not isRepeater then
+				local VARST, VARSN = CollCat:TextEntry(isResSelected and ResRouteARS or ARSC)
+					VARST:SetTooltip(isResSelected and ResRouteARS_Des or ARSC_Des)
 					VARST:SetUpdateOnType(true)
 					VARST:SetText(routeData.ARSCodes or "")
 					VARST.OnValueChange = function(s, val)
@@ -1198,31 +1652,34 @@ function TOOL:BuildCPanelCustom()
 						if val ~= NewValue then
 							local pos = s:GetCaretPos()
 							s:SetText(NewValue)
-							s:SetCaretPos(math.min(pos, #NewValue)) 
+							s:SetCaretPos(math.min(pos, #NewValue))
 						end
 						tool:SendSettings()
 					end
 			end
-			--Стрелки
-			local VSwiT, VSwiN = CollCat:TextEntry(Switches)
-				VSwiT:SetTooltip(Switches_Des)
+
+			-- Стрелки
+			local VSwiT, VSwiN = CollCat:TextEntry(isResSelected and ResRouteSwitches or Switches)
+				VSwiT:SetTooltip(isResSelected and ResRouteSwitches_Des or Switches_Des)
 				VSwiT:SetUpdateOnType(true)
 				VSwiT:SetText(routeData.Switches or "")
 				VSwiT.OnValueChange = function(s, val)
 					routeData.Switches = val
 					tool:SendSettings()
 				end
-			--Включение МУ
-			local VEnRouC = CollCat:CheckBox(Enable_RN)
-				VEnRouC:SetTooltip(Enable_RN_Des)
+
+			-- Включение МУ
+			local VEnRouC = CollCat:CheckBox(isResSelected and ResRouteEnRN or Enable_RN)
+				VEnRouC:SetTooltip(isResSelected and ResRouteEnRN_Des or Enable_RN_Des)
 				VEnRouC:SetValue(routeData.EnRou or false)
 				VEnRouC.OnChange = function(s, val)
 					routeData.EnRou = val
 					tool:SendSettings()
 				end
-			--Буква для МУ
-			local VIndicT = CollCat:TextEntry(En_Routes)
-				VIndicT:SetTooltip(En_Routes_Des)
+
+			-- Буква для МУ
+			local VIndicT = CollCat:TextEntry(isResSelected and ResRouteEnRouRN or En_Routes)
+				VIndicT:SetTooltip(isResSelected and ResRouteEnRouRN_Des or En_Routes_Des)
 				VIndicT:SetUpdateOnType(true)
 				VIndicT:SetText(routeData.Ind or "")
 				VIndicT.OnValueChange = function(s, val)
@@ -1232,40 +1689,34 @@ function TOOL:BuildCPanelCustom()
 						return c:match("[Dd]") and c or c:upper()
 					end):sub(1, 2)
 					routeData.Ind = NewValue
-					if val != NewValue then
+					if val ~= NewValue then
 						s:SetText(NewValue)
 						s:SetCaretPos(math.min(2, pos))
 					end
 					tool:SendSettings()
 				end
-			--Контрольный сигнал
-			local VSigLink = CollCat:TextEntry(En_Routes_SigLink)
-				VSigLink:SetTooltip(En_Routes_SigLink_Des)
+
+			-- Контрольный сигнал
+			local VSigLink = CollCat:TextEntry(isResSelected and ResRouteEnRouNS or En_Routes_SigLink)
+				VSigLink:SetTooltip(isResSelected and ResRouteEnRouNS_Des or En_Routes_SigLink_Des)
 				VSigLink:SetUpdateOnType(true)
 				VSigLink:SetText(routeData.NSRou or "")
-				VSigLink:SetTooltip(En_Routes_SigLink_Des)
 				VSigLink.OnValueChange = function(s, val)
 					local pos = s:GetCaretPos()
 					local NewValue = val:gsub("[^%w%s/]", ""):gsub("[A-Za-z]", function(c)
 						return c:match("[isIS]") and c or c:upper()
 					end)
 					routeData.NSRou = NewValue
-					if val != NewValue then
+					if val ~= NewValue then
 						s:SetText(NewValue)
 						s:SetCaretPos(pos)
 					end
 					tool:SendSettings()
 				end
-			--скрытие DRS
-			--[[local VRouteVisible = CollCat:CheckBox(Enable_RV)
-				VRouteVisible:SetTooltip(Enable_RV_Des)
-				VRouteVisible:SetValue(tool.Signal.Routes[i].RVisible or false)
-				function VRouteVisible:OnChange()
-					tool.Signal.Routes[i].RVisible = self:GetChecked()
-					tool:SendSettings()
-				end]]--
+
 			CPanel:AddItem(CollCat)
 		end
+
 	elseif tool.Type == 2 then
         local currentSignID = (tool.Sign.Type or 1) - 1
 		local function FindSignInfo(targetID)

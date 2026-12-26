@@ -1,5 +1,7 @@
 local CATEGORY_NAME = "Metrostroi" 
-
+-----------
+----КГУ----
+-----------
 function ulx.kgu_force_false(calling_ply, link)
     local link_safe = link 
 
@@ -35,3 +37,42 @@ local kgu_force_true = ulx.command( CATEGORY_NAME, "ulx kguon", ulx.kgu_force_tr
 kgu_force_true:addParam{ type=ULib.cmds.StringArg, hint="SignalLink", ULib.cmds.takeRestOfLine }
 kgu_force_true:defaultAccess( ULib.ACCESS_ADMIN )
 kgu_force_true:help("Force trigger KGU. Input signal names (OK133/134)")
+--------------------------
+----Резервные маршруты----
+--------------------------
+function ulx.sopenr( calling_ply, arg )
+    if arg == "" then
+        ULib.tsayError( calling_ply, "You have not specified a route!", true ) 
+        return
+    end
+    local chatString = "!sopenr " .. arg
+    local success = MSignalSayHook(calling_ply, chatString, true)
+    if success then
+        ulx.fancyLogAdmin( calling_ply, "#A opened emergency route #s", arg)
+    else
+        ULib.tsayError( calling_ply, "Route " .. arg .. " not found.", true )
+    end
+end
+local sopenr = ulx.command( CATEGORY_NAME, "ulx sopenr", ulx.sopenr, "!sopenr" )
+sopenr:addParam{ type=ULib.cmds.StringArg, hint="Route name", ULib.cmds.takeRestOfLine }
+sopenr:defaultAccess( ULib.ACCESS_ALL )
+sopenr:help( "Enable auxiliary signals" )
+
+
+function ulx.scloser( calling_ply, arg )
+    if arg == "" then
+        ULib.tsayError( calling_ply, "You have not specified a route!", true ) 
+        return
+    end
+    local chatString = "!scloser " .. arg
+    local success = MSignalSayHook(calling_ply, chatString, true)
+    if success then
+        ulx.fancyLogAdmin( calling_ply, "#A closed emergency route #s", arg)
+    else
+        ULib.tsayError( calling_ply, "Route " .. arg .. " not found.", true )
+    end
+end
+local scloser = ulx.command( CATEGORY_NAME, "ulx scloser", ulx.scloser, "!scloser" )
+scloser:addParam{ type=ULib.cmds.StringArg, hint="Route name", ULib.cmds.takeRestOfLine }
+scloser:defaultAccess( ULib.ACCESS_ALL )
+scloser:help( "Disable auxiliary signals" )
