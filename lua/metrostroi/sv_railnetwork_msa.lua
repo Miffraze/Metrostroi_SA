@@ -53,7 +53,7 @@ function VersionConverter(version)
     end
     return tonumber(newVersion)
 end
-Metrostroi.SignalVersion = VersionConverter('1.10.1')
+Metrostroi.SignalVersion = VersionConverter('1.10.2')
 
 --------------------------------------------------------------------------------
 -- Size of spatial cells into which all the 3D space is divided
@@ -1555,7 +1555,7 @@ function Metrostroi.Save(name)
     local final_file_json = "{\n" .. objects_json .. ",\n" .. version_key .. "\n}"
     file.Write(string.format("metrostroi_data/signs_%s.txt", name), final_file_json)
     print(Format("Saved to metrostroi_data/signs_%s.txt", name))
-    print(Format("Signal version: 1.10.1 (%s)\n",Metrostroi.SignalVersion))
+    print(Format("Signal version: 1.10.2 (%s)\n",Metrostroi.SignalVersion))
 
     local auto = {}
     local auto_ents = ents.FindByClass("gmod_track_autodrive_plate")

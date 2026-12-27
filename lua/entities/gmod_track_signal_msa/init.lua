@@ -206,12 +206,18 @@ function MSignalSayHook(ply, comm, fromULX)
 			end
 		elseif comm:sub(1,10) == "!sdeactiv " then
 			comm = comm:sub(11,-1):upper()
-
 			comm = string.Explode(":",comm)
 			if sig.Routes then
 				for k,v in pairs(sig.Routes) do
 					if (v.RouteName and v.RouteName:upper() == comm[1] or comm[1] == "*") and v.Emer then
 						v.IsOpened = false
+						v.ResIsOpened = false
+						v.ActiveResIndex = nil
+						if sig.Route == k then
+							sig.Sig = ""
+							sig.Colors = ""
+							sig:SetNW2String("Signal", "")
+						end
 						break
 					end
 				end
@@ -696,8 +702,6 @@ function ENT:ARSLogic(tim)
 				route = i
 			end
 		end
-
-		-- Удерживаем маршрут с открытым резервом, даже если стрелки уже переведены под резерв
 		if not route then
 			for i, r in ipairs(self.Routes) do
 				if r.ResIsOpened and (not r.Emer or r.IsOpened) then
@@ -930,10 +934,19 @@ function ENT:Think(my)
 		local resLights = activeRes and activeRes.Lights
 		local hasResLights = resLights and resLights ~= ""
 
+		local function returnEmptySignal()
+			self.Sig = ""
+			self.Colors = ""
+			self:SetNW2String("Signal", "")
+			if not self.AutostopPresent then self:SetNW2Bool("Autostop", false) end
+			self:NextThink(CurTime() + 0.75)
+			return true
+		end
+
 		if Route.ResIsOpened then
-			if not hasResLights and (not Route.Lights or Route.Lights == "") then return end
+			if not hasResLights and (not Route.Lights or Route.Lights == "") then return returnEmptySignal() end
 		else
-			if not Route.Lights or Route.Lights == "" then return end
+			if not Route.Lights or Route.Lights == "" then return returnEmptySignal() end
 		end
 
 		local currentExploded = {}

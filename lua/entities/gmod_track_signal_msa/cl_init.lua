@@ -117,11 +117,18 @@ function ENT:SpawnHead(ID,head,pos,ang,isLeft,isLast,lenses)
         end
         return data
     end
-    if lenses and (head == 1 or head == 2 or head == 3) then glass = GlassConventer(TLM[head], lenses)[head][3] end
 
+    local finalpos = Vector(0,0,0)
+    if self.LightType == 5 and #self.Lenses > 4 and not string.find(self.Lenses, "-") then
+        finalpos = pos - Vector(0,0,10.95 * (-4 + #self.Lenses))
+    else
+        finalpos = pos
+    end
+
+    if lenses and (head == 1 or head == 2 or head == 3) then glass = GlassConventer(TLM[head], lenses)[head][3] end
     if not IsValid(self.Models[1][ID]) then
         self.Models[1][ID] = ClientsideModel(model,RENDERGROUP_OPAQUE)
-        self.Models[1][ID]:SetPos(self:LocalToWorld(pos))
+        self.Models[1][ID]:SetPos(self:LocalToWorld(finalpos))
         self.Models[1][ID]:SetAngles(self:LocalToWorldAngles(ang))
         self.Models[1][ID]:SetParent(self)
     end
@@ -155,7 +162,7 @@ function ENT:SpawnHead(ID,head,pos,ang,isLeft,isLast,lenses)
             if tbl.middle and isLast then continue end
             if tbl.last and not isLast then continue end
             self.Models[1][ID_modeli] = ClientsideModel(tbl[1],RENDERGROUP_OPAQUE)
-            self.Models[1][ID_modeli]:SetPos(self:LocalToWorld(pos+tbl[2]*(isLeft and vector_mirror or 1)))
+            self.Models[1][ID_modeli]:SetPos(self:LocalToWorld(finalpos+tbl[2]*(isLeft and vector_mirror or 1)))
             self.Models[1][ID_modeli]:SetAngles(self:LocalToWorldAngles(ang))
             self.Models[1][ID_modeli]:SetParent(self)
             self.Models[1][ID_modeli]:SetModelScale(tbl[3] or 1)
@@ -168,6 +175,13 @@ function ENT:SetLight(ID,ID2,pos,ang,skin,State,Change)
     local IsStateAboveZero = State > 0
     local IDID2 = ID..ID2
     local IsModelValid = IsValid(self.Models[3][IDID2])
+    local finalpos = Vector(0,0,0)
+    if self.LightType == 5 and #self.Lenses > 4 and not string.find(self.Lenses, "-") then
+        finalpos = pos - Vector(0,0,10.95 * (-4 + #self.Lenses))
+    else
+        finalpos = pos
+    end
+
     if IsModelValid then
         if IsStateAboveZero then 
             if Change then 
@@ -178,7 +192,7 @@ function ENT:SetLight(ID,ID2,pos,ang,skin,State,Change)
         end
     elseif IsStateAboveZero then
         self.Models[3][IDID2] = ClientsideModel(self.TrafficLightModels[self.LightType].LampBase.model,RENDERGROUP_OPAQUE)
-        self.Models[3][IDID2]:SetPos(self:LocalToWorld(pos))
+        self.Models[3][IDID2]:SetPos(self:LocalToWorld(finalpos))
         self.Models[3][IDID2]:SetAngles(self:LocalToWorldAngles(ang))
         self.Models[3][IDID2]:SetSkin(skin)
         self.Models[3][IDID2]:SetParent(self)
@@ -188,7 +202,7 @@ function ENT:SetLight(ID,ID2,pos,ang,skin,State,Change)
     end
 	
 	self.Sprites[IDID2] = {
-        pos = self:LocalToWorld(pos+Metrostroi.SigSpriteOffset+(TLM.sprite_offset or vector_origin)), 
+        pos = self:LocalToWorld(finalpos+Metrostroi.SigSpriteOffset+(TLM.sprite_offset or vector_origin)), 
         bri = State, col = Metrostroi.Lenses[self.SpriteConverter[skin+1]], 
         mul = Metrostroi.SigTypeSpriteMul[self.LightType] * self.SpriteMultiplier[skin+1]
     }
@@ -678,20 +692,23 @@ function ENT:CreateModels()
 
         local baseAngle = GetSafeBaseAngle(angle)
         local reversedAngle = Angle(baseAngle.p, baseAngle.y + 180, baseAngle.r)
-
+        local isNot5 = (self.LightType != 5)
         SpawnBoxText(self, TLM, self.BoxName, 0, baseAngle, function(i)
             local pos = numoffsetbox - Vector(i * BOX_CHAR_STEP, 0, 0)
-            if self.Left then
-                pos = pos - Vector(103 * -2 + i * 0, 0, -0.5)
+            if self.Left and isNot5 then
+                pos = pos - Vector(-178 - 4.5 * #self.BoxName, 0, -0.5)
+            elseif self.Left then
+                pos = pos - Vector(-172 - 3.5 * #self.BoxName, 0, -0.5)
             end
             return pos
         end)
 
         SpawnBoxText(self, TLM, self.BoxNameStart, 1000, reversedAngle, function(i)
-            local isNot5 = (self.LightType ~= 5)
             local pos = numoffsetbox - Vector(13.9 + i * -BOX_CHAR_STEP, isNot5 and 69 or 80, isNot5 and 1 or 0.75)
-            if self.Left then
-                pos = pos - Vector(104 * -2 + i * 0, -1, -0.5)
+            if self.Left and isNot5 then
+                pos = pos - Vector(-195, -1, -0.5)
+            elseif self.Left then
+                pos = pos - Vector(-185, 23, -0.5)
             end
             return pos
         end)
@@ -723,7 +740,7 @@ function ENT:CreateModels()
             local v = TLM["m1"]
             self.Models[1][k] = ClientsideModel(v, RENDERGROUP_OPAQUE)
             self.Models[1][k]:SetPos(self:LocalToWorld(self.BasePos[self.LightType] * (self.Left and Vector(-1 * 0.9, 1, 0) or 1)))
-            self.Models[1][k]:SetAngles(self:LocalToWorldAngles(self.Left and Angle(-1, 1, 1) or Angle(1, 1, 1)))
+            self.Models[1][k]:SetAngles(self:LocalToWorldAngles(self.Left and Angle(0, 180, 0) or Angle(0, 0, 0)))
             self.Models[1][k]:SetParent(self)
         end
     end
@@ -1147,6 +1164,7 @@ local function enableDebug()
                                                 draw.DrawText(sig.Num or "", font, 280, 160 + (ID + ID2) * 20, colorWhite)
                                             else
                                                 local n = tonumber(sig.Sig[ID2])
+                                                --if sig.Name == "11M" then PrintTable(sig.LensesTBL) print(sig.Sig) end
                                                 local char = v:sub(i, i)                                                
                                                 local State = n == 1 and "x" or (n == 2 and (RealTime() % 1.25 > 0.6)) and "b" or false
                                                 local textColor = cols[v[i]] or colorWhite

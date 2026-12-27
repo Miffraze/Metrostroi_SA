@@ -1,5 +1,5 @@
 "UnlitGeneric"
 {
-	"$basetexture" "models\signals_msa\indnum\old\old_indic_num_3"
+	"$basetexture" "models\signals_msa\indnum\old\old_custom_num_3"
 	"$additive" 1
 }
