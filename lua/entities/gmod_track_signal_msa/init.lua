@@ -588,6 +588,22 @@ function ENT:Get325HzAproove0()
 	return self.ARSSpeedLimit == 0 and (self.SPB_325Hz or self.Approve0)
 end
 
+function ENT:GetMaxARS()
+	local ARSCodes = self.Routes[1].ARSCodes
+	if not self.Routes[1] or not ARSCodes then return 1 end
+	return tonumber(ARSCodes[#ARSCodes]) or 1
+end
+function ENT:GetMaxARSNext()
+	local Routes = self.NextSignalLink and self.NextSignalLink.Routes or self.Routes
+	local ARSCodes = Routes[1] and Routes[1].ARSCodes
+	local code = tonumber(ARSCodes[#ARSCodes]) or 1
+	local This = self:GetMaxARS()
+	if not ARSCodes then return This end
+	if code > This then return This end
+	--if not ARSCodes then return 1 end
+	return tonumber(ARSCodes[#ARSCodes]) or 1
+end
+
 function ENT:CheckOccupation()
 	if not self.Close then --not self.OverrideTrackOccupied and
 		if self.Node and  self.TrackPosition then
