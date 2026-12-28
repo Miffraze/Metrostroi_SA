@@ -172,8 +172,8 @@ function MSignalSayHook(ply, comm, fromULX)
 	--if ulx and not fromULX then return end
 	for i,sig in pairs(ents.FindByClass("gmod_track_signal")) do
 		local comm = comm
-		if comm:sub(1,7) == "!orch " then
-			comm = comm:sub(8,-1):upper()
+		if comm:sub(1,6) == "!orch " then
+			comm = comm:sub(7,-1):upper()
             comm = string.Explode(":", comm)
             local found = false
 			if sig.OPFValue and sig.OPFName and matchRouteMask(sig.OPFName, comm[1]) then
@@ -181,8 +181,8 @@ function MSignalSayHook(ply, comm, fromULX)
 				found = true
             end
             if found then return true end
-		elseif comm:sub(1,7) == "!rch " then
-			comm = comm:sub(8,-1):upper()
+		elseif comm:sub(1,5) == "!rch " then
+			comm = comm:sub(6,-1):upper()
             comm = string.Explode(":", comm)
             local mask = comm[1]
             local found = false
@@ -949,55 +949,36 @@ function ENT:Think(my)
 		self.Colors = ""
 		local resLights = activeRes and activeRes.Lights
 		local hasResLights = resLights and resLights ~= ""
-
-		local function returnEmptySignal()
-			self.Sig = ""
-			self.Colors = ""
-			self:SetNW2String("Signal", "")
-			if not self.AutostopPresent then self:SetNW2Bool("Autostop", false) end
-			self:NextThink(CurTime() + 0.75)
-			return true
-		end
-
-		if Route.ResIsOpened then
-			if not hasResLights and (not Route.Lights or Route.Lights == "") then return returnEmptySignal() end
-		else
-			if not Route.Lights or Route.Lights == "" then return returnEmptySignal() end
-		end
+		local hasOPFLights = self.OPFTrue == true and self.OPFValue and self.OPFLights and self.OPFLights ~= ""
 
 		local currentExploded = {}
-		if self.OPFTrue == true and self.OPFValue and self.OPFLights then
+		if hasOPFLights then
 			currentExploded = string.Explode("-", self.OPFLights)
 		elseif Route.ResIsOpened and hasResLights then
 			currentExploded = activeRes.LightsExploded or string.Explode("-", resLights)
-		else
-			currentExploded = Route.LightsExploded or (Route.Lights and string.Explode("-", Route.Lights) or {})
+		elseif Route.Lights and Route.Lights ~= "" then
+			currentExploded = Route.LightsExploded or string.Explode("-", Route.Lights)
 		end
-		for k,v in ipairs(self.Lenses) do
+
+		for k, v in ipairs(self.Lenses) do
 			if Route.Repeater and IsValid(self.NextSignalLink) then
-				if Route.ResIsOpened then
-					if not hasResLights and (not Route.Lights or Route.Lights == "") then break end
-				elseif not Route.Lights or Route.Lights == "" then
-					break
-				end
+				if #currentExploded == 0 then break end
 			end
 			for i = 1, #v do
-				local char = v:sub(i, i) 
+				local char = v:sub(i, i)
 				if char == "X" then
 					self.Sig = self.Sig .. "0"
 				else
-					local LightID = IsValid(self.NextSignalLink) and math.min(#currentExploded, self.FreeBS + 1) or 1
-					local AverageState =
-						currentExploded[LightID]:find(tostring(index)) or 
-						((char == "W" and self.InvationSignal and self.GoodInvationSignal == index) and 1 or 0)
-					local MustBlink =
-						(char == "W" and self.InvationSignal and self.GoodInvationSignal == index) or 
-						(AverageState > 0 and currentExploded[LightID][AverageState + 1] == "b")
+					local LightID = IsValid(self.NextSignalLink) and math.min(math.max(#currentExploded, 1), self.FreeBS + 1) or 1
+					local lightStr = currentExploded[LightID]
+					local invActive = (char == "W" and self.InvationSignal and self.GoodInvationSignal == index)
+					local AverageState = (lightStr and lightStr:find(tostring(index))) or (invActive and 1 or 0)
+					local MustBlink = invActive or (AverageState > 0 and lightStr and lightStr:sub(AverageState + 1, AverageState + 1) == "b")
 
 					self.Sig = self.Sig .. (AverageState > 0 and (MustBlink and 2 or 1) or 0)
 					if AverageState > 0 then
-						if self.GoodInvationSignal ~= index then 
-							self.Colors = self.Colors .. (MustBlink and char:lower() or char:upper()) 
+						if self.GoodInvationSignal ~= index then
+							self.Colors = self.Colors .. (MustBlink and char:lower() or char:upper())
 						end
 						if char == "R" then
 							self.AutoEnabled = not self.NonAutoStop
@@ -1008,6 +989,7 @@ function ENT:Think(my)
 				end
 			end
 		end
+
 		if self.KGUActive then
 			self.ARSSpeedLimit = 0
 			self.SPB_325Hz = true
@@ -1053,24 +1035,30 @@ function ENT:Think(my)
 		end
 	end
 	if self.Controllers then
-		for k,v in pairs(self.Controllers) do
+		for k, v in pairs(self.Controllers) do
 			if self.Sig ~= v.Sig then
 				local Route = self.Routes[self.Route or 1]
-				local LightID = IsValid(self.NextSignalLink) and math.min(#Route.LightsExploded,self.FreeBS+1) or 1
-				local lights = Route.LightsExploded[LightID]
-				v:TriggerOutput("LenseEnabled",self,Route.LightsExploded[LightID])
+				local exploded = Route and Route.LightsExploded
+				if exploded and #exploded > 0 then
+					local LightID = IsValid(self.NextSignalLink) and math.min(#exploded, self.FreeBS + 1) or 1
+					local lights = exploded[LightID]
+					if lights then
+						v:TriggerOutput("LenseEnabled", self, lights)
+					end
+				end
 				v.Sig = self.Sig
 			end
 			if v.OldIS ~= self.InvationSignal then
 				if self.InvationSignal then
-					v:TriggerOutput("LenseEnabled",self,"I")
+					v:TriggerOutput("LenseEnabled", self, "I")
 				else
-					v:TriggerOutput("LenseDisabled",self,"I")
+					v:TriggerOutput("LenseDisabled", self, "I")
 				end
 				v.OldIS = self.InvationSignal
 			end
 		end
 	end
+
 	self:SetNW2String("Signal",self.Sig)
 	if not self.AutostopPresent then self:SetNW2Bool("Autostop",self.AutoEnabled) end
 	self:NextThink(CurTime() + 0.75)
