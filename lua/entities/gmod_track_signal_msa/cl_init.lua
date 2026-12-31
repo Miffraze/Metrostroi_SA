@@ -206,35 +206,37 @@ function ENT:SpawnHead(ID,head,pos,ang,isLeft,isLast,lenses)
             if tbl.short and longKron then continue end
             if tbl.middle and isLast then continue end
             if tbl.last and not isLast then continue end
-
             if tbl[1] == "models/metrostroi/signals/mus/lamp_lens.mdl" then
-                local lensList = {}
-                for ch in string.gmatch(tostring(lenses or ""), "[RYGBW]") do
-                    if LensSkins[ch] ~= nil then
-                        table.insert(lensList, LensSkins[ch])
-                    end
-                end
-                if not self.ColorLenses then
-                    lensList = { 5 }
-                elseif #lensList == 0 then
-                    lensList = { 0 }
-                end
-                local baseScale = tbl[3] or 1.2
-                local offset = self.LightType == 5 and colorLenses or notColorLenses
+                if not lenses or lenses == "" then continue end
+                if IsValid(self.Models[1][ID_modeli]) then continue end
 
-                for idx, skinId in ipairs(lensList) do
-                    local slotId = (#lensList == 1) and ID_modeli or (ID_modeli .. "_" .. idx)
-                    if IsValid(self.Models[1][slotId]) then continue end
-                    local mdl = ClientsideModel("models/signals_msa/base/lens.mdl", RENDERGROUP_OPAQUE)
-                    if IsValid(mdl) then
-                        mdl:SetSkin(skinId)
-                        mdl:SetPos(self:LocalToWorld(finalpos + tbl[2] * (isLeft and vector_mirror or 1) + offset))
-                        mdl:SetAngles(self:LocalToWorldAngles(ang))
-                        mdl:SetParent(self)
-                        mdl:SetModelScale(self.LightType == 5 and 1 or 1.2)
-                        self.Models[1][slotId] = mdl
-                    end
+                tbl[1] = "models/signals_msa/base/lens.mdl"
+
+                local skinId
+                if not self.ColorLenses then
+                    skinId = 5
+                elseif self.LightType == 5 then
+                    local ch = string.match(tostring(lenses), "[RYGBW]")
+                    skinId = ch and LensSkins[ch] or 0
+                else
+                    local ch = string.sub(tostring(lenses), i, i)
+                    if not ch or ch == "" or LensSkins[ch] == nil then continue end
+                    skinId = LensSkins[ch]
                 end
+
+                local offset = (self.LightType == 5) and colorLenses or notColorLenses
+                local scale  = (self.LightType == 5) and 1 or 1.2
+
+                local mdl = ClientsideModel(tbl[1], RENDERGROUP_OPAQUE)
+                if IsValid(mdl) then
+                    mdl:SetSkin(skinId)
+                    mdl:SetPos(self:LocalToWorld(finalpos + tbl[2] * (isLeft and vector_mirror or 1) + offset))
+                    mdl:SetAngles(self:LocalToWorldAngles(ang))
+                    mdl:SetParent(self)
+                    mdl:SetModelScale(scale)
+                    self.Models[1][ID_modeli] = mdl
+                end
+
             else
                 if IsValid(self.Models[1][ID_modeli]) then continue end
 
@@ -704,12 +706,23 @@ function ENT:CreateModels()
             self.NamesOffset = self.NamesOffset + vec
             local offsetAndLongOffset = offset + self.LongOffset
             --SpawnHead(ID,model,pos,ang,isLeft,isLast)
-            if self.LightType != 5 then
-                if not self.Left or self.Double then self:SpawnHead(ID,head,self.BasePos[self.LightType] + offsetAndLongOffset,angle_zero,false,#v == 1, v) end
-                if self.Left or self.Double then self:SpawnHead((self.Double and ID.."d" or ID),head,(self.BasePos[self.LightType] + offsetAndLongOffset)*vector_mirror,angle_zero,true,#v == 1, v) end
+            local isLastHead = (#v == 1) -- или твоё условие последнего элемента
+            local lensGroup = (self.LightType ~= 5) and v or nil
+
+            if self.LightType ~= 5 then
+                if not self.Left or self.Double then
+                    self:SpawnHead(ID, head, self.BasePos[self.LightType] + offsetAndLongOffset, angle_zero, false, isLastHead, lensGroup)
+                end
+                if self.Left or self.Double then
+                    self:SpawnHead((self.Double and ID .. "d" or ID), head, (self.BasePos[self.LightType] + offsetAndLongOffset) * vector_mirror, angle_zero, true, isLastHead, lensGroup)
+                end
             else
-                if not self.Left or self.Double then self:SpawnHead(ID,head,self.BasePos[self.LightType] + offsetAndLongOffset,angle_zero,false,nil, v) end
-                if self.Left or self.Double then self:SpawnHead((self.Double and ID.."d" or ID),head,(self.BasePos[self.LightType] + offsetAndLongOffset)*vector_mirror,angle_zero,true,nil, v) end
+                if not self.Left or self.Double then
+                    self:SpawnHead(ID, head, self.BasePos[self.LightType] + offsetAndLongOffset, angle_zero, false, nil, nil)
+                end
+                if self.Left or self.Double then
+                    self:SpawnHead((self.Double and ID .. "d" or ID), head, (self.BasePos[self.LightType] + offsetAndLongOffset) * vector_mirror, angle_zero, true, nil, nil)
+                end
             end
             if v != "M" then
                 for i = 1,#v do
@@ -721,7 +734,8 @@ function ENT:CreateModels()
                     if assembled then lenOff = TLM['single'][3][0] - TLM['step'] * (i-#v) end
                     --if assembled then lenOff = Vector(0,0,100) end
                     ID2 = ID2 + 1
-                    if assembled and i < #v then
+                    if assembled and i <= #v then
+                        print(v[i])
                         if not self.Left or self.Double then self:SpawnHead(ID..ID2,head,self.BasePos[self.LightType] + offsetAndLongOffset + TLM['step']*(#v-i),angle_zero,false,i == #v-1, v[i]) end
                         if self.Left or self.Double then self:SpawnHead((self.Double and ID..ID2.."d" or ID..ID2),head,(self.BasePos[self.LightType] + offsetAndLongOffset)*vector_mirror + TLM['step']*(#v-i),angle_zero,true,i == #v-1, v[i]) end					
                     end						
