@@ -1,0 +1,1 @@
+"Refract"{ 	"$model" 1 	"$refractamount" ".05"	"$refracttint" "[.8 1 .8]"	"$dudvmap" "models/signals_msa/base/lens/lens_n"	"$normalmap" "models/signals_msa/base/lens/lens_n"	"$nocull" 1	"$translucent" 1}

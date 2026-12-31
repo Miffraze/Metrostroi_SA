@@ -108,9 +108,10 @@ ENT.TrafficLightModels[0] = {
 	name_s	= Vector(112, 10, 0.5),
 	name_s_ang	= Angle(0, 0, -90),
 	name_out 	= Vector(11.5,2.5+30,36.6+16),
-	boxname = Vector(13.5,33.5,52.25),
-	boxnamestart = Vector(13.5,33.5,52.25),
-	stationboxoffset = Vector(13,39.25,50),
+	boxname = Vector(13.5,35,52),
+	boxnamestart = Vector(13.5,-36,52),
+	boxnameST = Vector(110.25,13.5,3.5),
+	boxnamestartST = Vector(110.25,-24,3.5),
 	[1]	= { Vector(0,0,32), "models/metrostroi/signals/mus/light_2.mdl", {
 				[0] = Vector(7.41,-27.54,25.26),
 				[1] = Vector(7.41,-27.54,14.2),--
@@ -168,9 +169,10 @@ ENT.TrafficLightModels[1] = {
 	["m1"]	= "models/metrostroi/signals/mus/box_outside.mdl",
 	["m2"]	= "models/metrostroi/signals/mus/pole_1.mdl",
 	name	= Vector(0,3,30),
-	boxname = Vector(13,34,36.5),
-	boxnamestart = Vector(13,34,36.5),
-	stationboxoffset = Vector(13,38,50),
+	boxname = Vector(13.5,35,36),
+	boxnamestart = Vector(13.5,-36,36),
+	boxnameST = Vector(110.25,13.5,3.5),
+	boxnamestartST = Vector(110.25,-24,3.5),
 	[1]	= { Vector(0,0,46), "models/metrostroi/signals/mus/light_outside_2.mdl", {
 				[0] = Vector(-0.51,-18.76,19.95),
 				[1] = Vector(-0.51,-18.76,7.97),
@@ -222,9 +224,10 @@ ENT.TrafficLightModels[2] = {
 	["m2"]	= "models/metrostroi/signals/mus/pole_3.mdl",
 	["name"]	= Vector(-3,2.5,7),
 	name_one	= Vector(10.07,0.5,3),
-	boxname = Vector(13,34,36.5),
-	boxnamestart = Vector(13,34,36.5),
-	stationboxoffset = Vector(13,38,50),
+	boxname = Vector(13.5,35,36),
+	boxnamestart = Vector(13.5,-36,36),
+	boxnameST = Vector(110.25,13.5,3.5),
+	boxnamestartST = Vector(110.25,-24,3.5),
 	[1]	= { Vector(0,0,42), "models/metrostroi/signals/mus/light_outside2_2.mdl", {
 				[0] = Vector(10.07,-29.7,27.55),
 				[1] = Vector(10.07,-29.7,16),
@@ -284,7 +287,7 @@ ENT.RenderOffset[3] = Vector(15,0,-2)
 ENT.AutostopModel[3] = {"models/metrostroi/signals/mus/autostop.mdl", Vector(41,-10.5,1.5)}
 ENT.TrafficLightModels[3] = {
 	name	= Vector(0,9.356,35),
-	[1]	= { Vector(0,0,0), "models/signals_msa/outdoors/light2_beton.mdl", {
+	[1]	= { Vector(0,0,0), "models/signals_msa/outdoors/small/light2_beton.mdl", {
 				[0] = Vector(0,-27,56.2),
 				[1] = Vector(0,-27,45.2),
 				["glass"]	= {
@@ -292,7 +295,7 @@ ENT.TrafficLightModels[3] = {
 					{"models/metrostroi/signals/mus/lamp_lens.mdl",Vector(0,6,45.2), 0.96},
 				}
 				}},
-	[2]	= { Vector(0,0,0), "models/signals_msa/outdoors/light3_beton.mdl", {
+	[2]	= { Vector(0,0,0), "models/signals_msa/outdoors/small/light3_beton.mdl", {
 				[0] = Vector(0,-27,67.2),
 				[1] = Vector(0,-27,56.2),
 				[2] = Vector(0,-27,45.2),
@@ -304,13 +307,13 @@ ENT.TrafficLightModels[3] = {
 		}},
 	X_glasses	= {
 		{
-			{"models/signals_msa/tunnels/zag_newt.mdl",Vector(0,6,56.2)},
-			{"models/signals_msa/tunnels/zag_newt.mdl",Vector(0,6,45.2)},
+			{"models/signals_msa/tunnels/zaglushki/zag_old.mdl",Vector(0,6,56.2)},
+			{"models/signals_msa/tunnels/zaglushki/zag_old.mdl",Vector(0,6,45.2)},
 		},
 		{
-			{"models/signals_msa/tunnels/zag_newt.mdl",Vector(0,6,67.2)},
-			{"models/signals_msa/tunnels/zag_newt.mdl",Vector(0,6,56.2)},
-			{"models/signals_msa/tunnels/zag_newt.mdl",Vector(0,6,45.2)},
+			{"models/signals_msa/tunnels/zaglushki/zag_old.mdl",Vector(0,6,67.2)},
+			{"models/signals_msa/tunnels/zaglushki/zag_old.mdl",Vector(0,6,56.2)},
+			{"models/signals_msa/tunnels/zaglushki/zag_old.mdl",Vector(0,6,45.2)},
 		},
 	},
 	noleft = true,
@@ -325,10 +328,10 @@ ENT.AutostopModel[4] = {"models/metrostroi/signals/mus/autostop.mdl", Vector(41,
 ENT.TrafficLightModels[4] = {
 	["m1"]	=			"models/metrostroi_train/81-717/buttons_pam/pam_0.mdl",
 	["m2"]	=			"models/metrostroi_train/81-717/buttons_pam/pam_0.mdl",
-	boxname =			Vector(11.5,35,50),
-	boxname_autostop =	Vector(23.5,8.25,57.5),
-	stationboxoffset =	Vector(13,38,50),
-	boxnamestreet =		Vector(11.5,35,50),
+	boxname = Vector(13.5,35,52),
+	boxnamestart = Vector(13.5,-36,52),
+	boxnameST = Vector(110.25,13.5,3.5),
+	boxnamestartST = Vector(110.25,-24,3.5),
 	["name"] =			Vector(11.5, 19.5, 52.5),
 	["name_s"] =		Vector(0, 10, 0.5),
 	["name_s_ang"] =	Angle(0,0,0),
@@ -344,9 +347,9 @@ ENT.BasePos[5] = Vector(0,0,0)
 ENT.AutostopModel[5] = {"models/metrostroi/signals/mus/autostop.mdl", Vector(-75, 0, 1.5)}
 ENT.RenderOffset[5] = Vector(-93.6, 0, 108)
 ENT.TrafficLightModels[5] = {
-	--m1	= "models/signals_msa/tunnels/dtm_support.mdl",
-	--dtm = "models/signals_msa/tunnels/dtm_tunnel.mdl",
-	m1	= "models/signals_msa/tunnels/dtm_tunnel.mdl",
+	m1	= "models/signals_msa/tunnels/dtm_box_tunnel.mdl",
+	m1_support = "models/signals_msa/tunnels/dtm_podstavka.mdl",
+	m1_middle = "models/signals_msa/tunnels/dtm_box_kanava.mdl",
 	m2	= "models/signals_msa/tunnels/pole.mdl",
 	m2_long =  "models/signals_msa/tunnels/pole_long.mdl",
 	m2_long_pos = Vector(0,0,46),
@@ -357,8 +360,12 @@ ENT.TrafficLightModels[5] = {
 	kronOff = Vector(0,0,13),
 	step = Vector(0,0,10.75),
 	-- (влево-вправо,вперед-назад,вверх-вниз)
-	boxname = Vector(23,19.5,50),
-	boxnamestart = Vector(23,-3.5,50),
+	boxname = Vector(16.5,13.75,52),
+	boxnamestart = Vector(16.5,-77.75,52),
+	boxnameST = Vector(110.25,30.5,3.5),
+	boxnamestartST = Vector(110.25,-94,3.5),
+	boxnameMidST = Vector(110,25,-3),
+	boxnamestartMidST = Vector(110,-89,-3),
 	bnk = 1.1,
 	stationboxoffset = Vector(13,38,50),
 	single	= { Vector(0,0,24), "models/signals_msa/tunnels/light_single.mdl", {
@@ -412,7 +419,7 @@ ENT.RenderOffset[6] = Vector(15,0,-2)
 ENT.AutostopModel[6] = {"models/metrostroi/signals/mus/autostop.mdl", Vector(41,-10.5,1.5)}
 ENT.TrafficLightModels[6] = {
 	name	= Vector(0,9.356,106.5),
-	[1]	= { Vector(0,0,0), "models/signals_msa/outdoors/light2_metal.mdl", {
+	[1]	= { Vector(0,0,0), "models/signals_msa/outdoors/small/light2_metal.mdl", {
 				[0] = Vector(0,-27,126.63),
 				[1] = Vector(0,-27,115.75),
 				["glass"]	= {
@@ -420,7 +427,7 @@ ENT.TrafficLightModels[6] = {
 					{"models/metrostroi/signals/mus/lamp_lens.mdl",Vector(0,6,115.75), 0.96},
 				}
 				}},
-	[2]	= { Vector(0,0,0), "models/signals_msa/outdoors/light3_metal.mdl", {
+	[2]	= { Vector(0,0,0), "models/signals_msa/outdoors/small/light3_metal.mdl", {
 				[0] = Vector(0,-27,138),
 				[1] = Vector(0,-27,127),
 				[2] = Vector(0,-27,116),

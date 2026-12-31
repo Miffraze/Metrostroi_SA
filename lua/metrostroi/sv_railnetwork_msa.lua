@@ -53,7 +53,7 @@ function VersionConverter(version)
     end
     return tonumber(newVersion)
 end
-Metrostroi.SignalVersion = VersionConverter('1.10.4')
+Metrostroi.SignalVersion = VersionConverter('1.11.0')
 
 --------------------------------------------------------------------------------
 -- Size of spatial cells into which all the 3D space is divided
@@ -1120,7 +1120,6 @@ local function loadSigns(name, keep)
                 ent.SignalType = v.SignalType
                 ent.ARSOnly    = v.ARSOnly
 
-                -- Копируем Routes и нормализуем ResRoutes + миграцию старого формата
                 local routes = table.Copy(v.Routes)
                 for _, route in ipairs(routes) do
                     if type(route) == "table" then
@@ -1138,7 +1137,6 @@ local function loadSigns(name, keep)
                             }}
                         end
 
-                        -- Чистим устаревшие поля резерва
                         route.ResRouteValue      = nil
                         route.ResRouteName       = nil
                         route.ResRouteNextSignal = nil
@@ -1149,7 +1147,6 @@ local function loadSigns(name, keep)
                         route.ResRouteInd        = nil
                         route.ResRouteNSRou      = nil
 
-                        -- Приводим ResRoutes к чистому массиву таблиц (если он есть)
                         if route.ResRoutes then
                             if type(route.ResRoutes) ~= "table" then
                                 route.ResRoutes = nil
@@ -1170,10 +1167,12 @@ local function loadSigns(name, keep)
                 local mainvalue = {
                     "Name", "BoxName", "BoxNameStart", "RouteNumberSetup", "LensesStr",
                     "RouteNumber", "RouteUnused", "IsolateSwitches", "Left", "BigLetter","StationTrack", 
-                    --"RCAutostop", "NovosibSig", "SPbSig","RCMirror", "Shield", "Cap",
+                    --"RCAutostop", "SPbSig","Shield","Cap",
+                    "NovosibSig","RCMirror",
                     "OPFValue", "OPFName", "OPFNextSignal", "OPFLights",
                     "OPFARSCodes", "Double", "DoubleL", "Approve0", "RS_325Hz",
-                    "SPB_325Hz", "TwoToSix", "NonAutoStop", "NewAutostop", "NewAuDistance", "PassOcc"
+                    "SPB_325Hz", "TwoToSix", "NonAutoStop", "NewAutostop", "NewAuDistance", "PassOcc",
+                    "ColorLenses","BRC","DeleteRC", "MiddleRC"
                 }
                 for _, prop in ipairs(mainvalue) do
                     if v[prop] ~= nil then
@@ -1416,15 +1415,16 @@ function Metrostroi.Save(name)
         "BoxNameStart", "RouteNumberSetup", "Left", "Double", "DoubleL", "ARSOnly",
         "NonAutoStop", "NewAutostop", "NewAuDistance", "Approve0", "TwoToSix",
         "RS_325Hz", "SPB_325Hz", "PassOcc", "RouteUnused", "BigLetter", "StationTrack",
-        --"RCAutostop", "NovosibSig", "SPbSig", "RCMirror", "Shield", "Cap",
-        "OPFValue", "OPFName", "OPFNextSignal", "OPFLights", "OPFARSCodes", "Routes"
+        --"RCAutostop", "SPbSig", "Shield", "Cap",
+        "NovosibSig", "RCMirror",
+        "OPFValue", "OPFName", "OPFNextSignal", "OPFLights", "OPFARSCodes", "Routes",
+        "ColorLenses","BRC","DeleteRC","MiddleRC"
     }
     local maintruevalue = {
         Class = true, Pos = true, Angles = true, SignalType = true,
         Name = true, LensesStr = true, ARSOnly = true, NonAutoStop = true,
         NewAutostop = true, NewAuDistance = true, Routes = true
     }
-    -- У резервного маршрута нет Manual/Repeater/Emer/ResRoutes, чтобы не плодить рекурсию
     local routevalue = {
         "Manual", "Repeater", "Emer", "RouteName", "NextSignal", "Lights",
         "ARSCodes", "Switches", "EnRou", "Ind", "NSRou", "RVisible", "ResRoutes"
@@ -1554,7 +1554,7 @@ function Metrostroi.Save(name)
     local final_file_json = "{\n" .. objects_json .. ",\n" .. version_key .. "\n}"
     file.Write(string.format("metrostroi_data/signs_%s.txt", name), final_file_json)
     print(Format("Saved to metrostroi_data/signs_%s.txt", name))
-    print(Format("Signal version: 1.10.4 (%s)\n",Metrostroi.SignalVersion))
+    print(Format("Signal version: 1.11.0 (%s)\n",Metrostroi.SignalVersion))
 
     local auto = {}
     local auto_ents = ents.FindByClass("gmod_track_autodrive_plate")

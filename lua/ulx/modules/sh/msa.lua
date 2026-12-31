@@ -76,3 +76,43 @@ local scloser = ulx.command( CATEGORY_NAME, "ulx scloser", ulx.scloser, "!sclose
 scloser:addParam{ type=ULib.cmds.StringArg, hint="Route name", ULib.cmds.takeRestOfLine }
 scloser:defaultAccess( ULib.ACCESS_ALL )
 scloser:help( "Disable auxiliary signals" )
+
+--------------------------
+-----------ОРЧ------------
+--------------------------
+function ulx.orch( calling_ply, arg )
+    if arg == "" then
+        ULib.tsayError( calling_ply, "You have not specified a route!", true ) 
+        return
+    end
+    local chatString = "!orch " .. arg
+    local success = MSignalSayHook(calling_ply, chatString, true)
+    if success then
+        ulx.fancyLogAdmin( calling_ply, "#A enabled ORCH #s", arg)
+    else
+        ULib.tsayError( calling_ply, "ORCH " .. arg .. " not found.", true )
+    end
+end
+local orch = ulx.command( CATEGORY_NAME, "ulx orch", ulx.orch, "!orch" )
+orch:addParam{ type=ULib.cmds.StringArg, hint="Route name", ULib.cmds.takeRestOfLine }
+orch:defaultAccess( ULib.ACCESS_ALL )
+orch:help( "Enable ORCH" )
+
+
+function ulx.rch( calling_ply, arg )
+    if arg == "" then
+        ULib.tsayError( calling_ply, "You have not specified a route!", true ) 
+        return
+    end
+    local chatString = "!rch " .. arg
+    local success = MSignalSayHook(calling_ply, chatString, true)
+    if success then
+        ulx.fancyLogAdmin( calling_ply, "#A disabled ORCH #s", arg)
+    else
+        ULib.tsayError( calling_ply, "ORCH " .. arg .. " not found.", true )
+    end
+end
+local rch = ulx.command( CATEGORY_NAME, "ulx rch", ulx.rch, "!rch" )
+rch:addParam{ type=ULib.cmds.StringArg, hint="Route name", ULib.cmds.takeRestOfLine }
+rch:defaultAccess( ULib.ACCESS_ALL )
+rch:help( "Disable ORCH" )

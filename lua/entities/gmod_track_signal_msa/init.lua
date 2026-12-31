@@ -26,7 +26,6 @@ local function GetActiveResRoute(route)
 	return nil
 end
 
--- Возвращает эффективное значение поля резервного маршрута с fallback на основной
 local function GetRouteField(route, field)
 	if not route then return nil end
 	local res = GetActiveResRoute(route)
@@ -41,7 +40,6 @@ end
 
 local function FindResRouteByMask(route, mask)
 	if not route or not route.ResRoutes or #route.ResRoutes == 0 then return nil end
-	-- Равноправный проход по всем резервным маршрутам текущего основного маршрута
 	for idx, res in ipairs(route.ResRoutes) do
 		if res.RouteName and matchRouteMask(res.RouteName, mask) then
 			return idx, res
@@ -1085,10 +1083,15 @@ function ENT:SendUpdate(ply)
 		net.WriteBool(self.Double)
 		net.WriteBool(self.DoubleL)
 		net.WriteBool(not self.NonAutoStop)
+		net.WriteBool(self.ColorLenses or false)
 		net.WriteBool(self.NewAutostop or false)
 		net.WriteFloat(self.NewAuDistance or 1)
 		net.WriteString(self.BoxName or "")
 		net.WriteString(self.BoxNameStart or "")
+		net.WriteBool(self.BRC or false)
+		net.WriteBool(self.DeleteRC or false)
+		net.WriteBool(self.MiddleRC or false)
+		net.WriteInt(Metrostroi.SignalVersion or 1010000, 22)
 	if ply then net.Send(ply) else net.Broadcast() end
 end
 

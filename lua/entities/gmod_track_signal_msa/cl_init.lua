@@ -83,31 +83,66 @@ function ENT:SpawnBoxNumbers(i,model,pos,letter,angle)
         end
     end
 end
-
-function ENT:SpawnMainModels(pos,ang,LenseNum,add)
+--self.RCMirror
+--self.Middle_RC
+--self.BRC
+--self.DeleteRC
+function ENT:SpawnMainModels(pos, ang, LenseNum, add)
     local TLM = self.TrafficLightModels[self.LightType]
-    for k,v in pairs(TLM) do
+    if not TLM then return end
+
+    for k, v in pairs(TLM) do
         if type(v) == "string" and not k:find("long") then
-            local idx = add and v..add or v
-            if IsValid(self.Models[1][idx]) then break else
-                local k_long = k.."_long"
-                if TLM[k_long] and LenseNum > (self.LongThreshold[self.LightType] or 2) then
-                    self.Models[1][idx] = ClientsideModel(TLM[k_long],RENDERGROUP_OPAQUE)
-                    self.LongOffset = TLM[k.."_long_pos"]
-                else
-                    self.Models[1][idx] = ClientsideModel(v,RENDERGROUP_OPAQUE)
+            local isM1Group = (k == "m1") or k:StartWith("m1_")
+            local skip = false
+            if isM1Group then
+                if k == "m1_middle" then
+                    skip = true
+                elseif self.DeleteRC and k ~= "m1_support" then
+                    skip = true
                 end
-                self.Models[1][idx]:SetPos(self:LocalToWorld(pos))
-                self.Models[1][idx]:SetAngles(self:LocalToWorldAngles(ang))
-                self.Models[1][idx]:SetParent(self)
+            end
+            if not skip then
+                local idx = add and (v .. add) or v
+                if IsValid(self.Models[1][idx]) then
+                    break
+                else
+                    local k_long = k .. "_long"
+                    if TLM[k_long] and LenseNum > (self.LongThreshold[self.LightType] or 2) then
+                        v = TLM[k_long]
+                        self.LongOffset = TLM[k .. "_long_pos"]
+                    end
+                    local Models = ClientsideModel(v, RENDERGROUP_OPAQUE)
+                    if IsValid(Models) then
+                        local finalAng = Angle(ang.p, ang.y, ang.r)
+                        if self.RCMirror and k == "m1" then
+                            finalAng:RotateAroundAxis(finalAng:Up(), 180)
+                        end
+                        Models:SetPos(self:LocalToWorld(pos))
+                        Models:SetAngles(self:LocalToWorldAngles(finalAng))
+                        Models:SetParent(self)
+                        self.Models[1][idx] = Models
+                    end
+                end
             end
         end
     end
 end
 
+
+
 function ENT:SpawnHead(ID,head,pos,ang,isLeft,isLast,lenses)
     local TLM = table.Copy(self.TrafficLightModels[self.LightType])
-    local model = (not TLM.noleft and isLeft) and TLM[head][2]:Replace(".mdl","_mirror.mdl") or TLM[head][2]
+    local model = ""
+    if self.LightType == 5 and self.NovosibSig then
+        model = TLM[head][2]:Replace(".mdl","_2.mdl")
+    elseif self.LightType == 5 and self.NovosibSig and not TLM.noleft and isLeft then
+        model = TLM[head][2]:Replace(".mdl","_2_mirror.mdl")
+    elseif not TLM.noleft and isLeft then
+        model = TLM[head][2]:Replace(".mdl","_mirror.mdl")
+    else 
+        model = TLM[head][2]
+    end
     local longKron = #self.RouteNumbers > 0 and (#self.RouteNumbers ~= 1 or not self.RouteNumbers.sep)
     local function GlassConventer(data, heads)
         for i = 1, #heads do
@@ -149,25 +184,72 @@ function ENT:SpawnHead(ID,head,pos,ang,isLeft,isLast,lenses)
         if self.RouteNumbers[id] then self.RouteNumbers[id].pos = pos-self.RouteNumberOffset+(isLeft and LampIndicator[1] or LampIndicator[2]) end
         self.RN = self.RN + 1
     end
-    for k,v in pairs(TLM[head][3]) do
-        local ID_model = tostring(ID).."_"..k
+    local LensSkins = {
+        R = 0,
+        Y = 1,
+        G = 2,
+        B = 3,
+        W = 4
+    }
+    local colorLenses = Vector(0, -4, -7.8)
+    local notColorLenses = Vector(0,-5,-9.2)
+
+    for k, v in pairs(TLM[head][3]) do
+        local ID_model = tostring(ID) .. "_" .. k
         if type(k) ~= "string" then continue end
-        for i,tbl in pairs(TLM[head][3][k]) do
-            local ID_modeli = ID_model..i
-            if IsValid(self.Models[1][ID_modeli]) then continue end
+
+        for i, tbl in pairs(TLM[head][3][k]) do
+            local ID_modeli = ID_model .. i
             if tbl.left and not isLeft then continue end
             if tbl.right and isLeft then continue end
             if tbl.long and not longKron then continue end
             if tbl.short and longKron then continue end
             if tbl.middle and isLast then continue end
             if tbl.last and not isLast then continue end
-            self.Models[1][ID_modeli] = ClientsideModel(tbl[1],RENDERGROUP_OPAQUE)
-            self.Models[1][ID_modeli]:SetPos(self:LocalToWorld(finalpos+tbl[2]*(isLeft and vector_mirror or 1)))
-            self.Models[1][ID_modeli]:SetAngles(self:LocalToWorldAngles(ang))
-            self.Models[1][ID_modeli]:SetParent(self)
-            self.Models[1][ID_modeli]:SetModelScale(tbl[3] or 1)
+
+            if tbl[1] == "models/metrostroi/signals/mus/lamp_lens.mdl" then
+                local lensList = {}
+                for ch in string.gmatch(tostring(lenses or ""), "[RYGBW]") do
+                    if LensSkins[ch] ~= nil then
+                        table.insert(lensList, LensSkins[ch])
+                    end
+                end
+                if not self.ColorLenses then
+                    lensList = { 5 }
+                elseif #lensList == 0 then
+                    lensList = { 0 }
+                end
+                local baseScale = tbl[3] or 1.2
+                local offset = self.LightType == 5 and colorLenses or notColorLenses
+
+                for idx, skinId in ipairs(lensList) do
+                    local slotId = (#lensList == 1) and ID_modeli or (ID_modeli .. "_" .. idx)
+                    if IsValid(self.Models[1][slotId]) then continue end
+                    local mdl = ClientsideModel("models/signals_msa/base/lens.mdl", RENDERGROUP_OPAQUE)
+                    if IsValid(mdl) then
+                        mdl:SetSkin(skinId)
+                        mdl:SetPos(self:LocalToWorld(finalpos + tbl[2] * (isLeft and vector_mirror or 1) + offset))
+                        mdl:SetAngles(self:LocalToWorldAngles(ang))
+                        mdl:SetParent(self)
+                        mdl:SetModelScale(self.LightType == 5 and 1 or 1.2)
+                        self.Models[1][slotId] = mdl
+                    end
+                end
+            else
+                if IsValid(self.Models[1][ID_modeli]) then continue end
+
+                local mdl = ClientsideModel(tbl[1], RENDERGROUP_OPAQUE)
+                if IsValid(mdl) then
+                    mdl:SetPos(self:LocalToWorld(finalpos + tbl[2] * (isLeft and vector_mirror or 1)))
+                    mdl:SetAngles(self:LocalToWorldAngles(ang))
+                    mdl:SetParent(self)
+                    mdl:SetModelScale(tbl[3] or 1)
+                    self.Models[1][ID_modeli] = mdl
+                end
+            end
         end
     end
+
 end
 
 function ENT:SetLight(ID,ID2,pos,ang,skin,State,Change)
@@ -303,16 +385,20 @@ net.Receive("metrostroi-signal", function()
     ent.Double				=	net.ReadBool()
     ent.DoubleL				=	net.ReadBool()
     ent.AutostopPresent		=	net.ReadBool()
+    ent.ColorLenses			=	net.ReadBool()
     ent.NewAutostop			=	net.ReadBool()
     ent.NewAuDistance		=	net.ReadFloat()
     ent.BoxName				=	net.ReadString()
     ent.BoxNameStart		=	net.ReadString()
+    ent.BRC					=	net.ReadBool()
+    ent.DeleteRC			=	net.ReadBool()
+    ent.MiddleRC			=	net.ReadBool()
+    ent.SignalVersion		=	net.ReadInt(22)
     if not ent.ARSOnly then
         ent.LensesTBL = string.Explode("-",ent.Lenses)
     end
     if ent.RemoveModels then ent:RemoveModels() end
 end)
-
 local BOX_SKIP = { [" "] = true, ["/"] = true }
 local BOX_CHAR_STEP = 4.55
 
@@ -321,24 +407,139 @@ local function GetSafeBaseAngle(angle)
     return Angle(safe.p, safe.y, safe.r)
 end
 
-local function SpawnBoxText(self, TLM, text, idOffset, angle, calcPos)
+local function SpawnBoxText(self, TLM, text, idOffset, offBoxName, offBoxNameStart)
     if not text or text == "" then return end
 
-    local model = TLM.SignLetter and TLM.SignLetter.model
-    local warper = Metrostroi and Metrostroi.LiterWarper
-
+    local isStart = (idOffset == 1000)
+    local angleRC = Angle(0,0,0)
+    if self.StationTrack then angleRC = Angle(0, 0, -30) 
+    elseif self.MiddleRC then angleRC = Angle(0, 0, -30) 
+    elseif self.LightType then angleRC = Angle(0, 0, -17) 
+    end
+    local ang0 = angleRC
+    local ang1 = self.StationTrack and Angle(0, 180, -30) or Angle(ang0.p, ang0.y + 180, ang0.r)
+    local pos1
     for i = 0, #text - 1 do
         local ch = text[i + 1]
         if ch and not BOX_SKIP[ch] then
-            local pos = calcPos(i, ch)
+            local pos, ang
+            --BNE - BoxNameEnd, BNS - BoxNameStart
+            local for_i_BNE = i - (#self.BoxName -1) * 0.5
+            local rev_i_BNE = (#self.BoxName - 1) * 0.5 - i
+            local for_i_BNS = i - (#self.BoxNameStart -1) * 0.5
+            local rev_i_BNS = (#self.BoxNameStart - 1) * 0.5 - i
+            if self.LightType == 5 and self.MiddleRC then
+                if not isStart then -- BNEnd
+                    pos = offBoxName - Vector(rev_i_BNE * -BOX_CHAR_STEP, 0, 0)
+                    ang = ang0
+                else -- BNStart
+                    pos = offBoxNameStart - Vector(rev_i_BNS * BOX_CHAR_STEP, 0, 0)
+                    ang = ang1
+                end
+            elseif self.StationTrack then
+                if not isStart then -- BNEnd
+                    pos = offBoxName - Vector(rev_i_BNE * -BOX_CHAR_STEP, 0, 0)
+                    ang = ang0
+                else -- BNStart
+                    pos = offBoxNameStart - Vector(rev_i_BNS * BOX_CHAR_STEP, 0, 0)
+                    ang = ang1
+                end
+            elseif self.ARSOnly and self.LightType == 5 then
+                if self.Left != self.RCMirror and not isStart then
+                    pos = offBoxName - Vector(rev_i_BNE * -BOX_CHAR_STEP - 186.9, 0, 0)
+                    ang = ang0
+                elseif not isStart then
+                    pos = offBoxName - Vector(for_i_BNE * BOX_CHAR_STEP, 0, 0)
+                    ang = ang0
+                elseif self.Left != self.RCMirror then
+                    pos = offBoxNameStart - Vector(for_i_BNS * -BOX_CHAR_STEP - 187, 0, 0)
+                    ang = ang1
+                else
+                    pos = offBoxNameStart - Vector(rev_i_BNS * BOX_CHAR_STEP, 0, 0)
+                    ang = ang1
+                end
+            elseif self.LightType == 3 then
+                if not self.AutostopPresent then continue end
+                pos = numoffsetautostopbox - Vector(0, 0, i * 5.85)
+                ang = isStart and ang1 or ang0
+            elseif self.LightType == 5 then
+                if self.Left != self.RCMirror and not isStart then -- BNEnd + Left
+                    pos = offBoxName - Vector(rev_i_BNE * -BOX_CHAR_STEP - 186.9, 0, 0)
+                    ang = ang0
+                elseif self.Left == self.RCMirror and not isStart then -- BNEnd
+                    pos = offBoxName - Vector(for_i_BNE * BOX_CHAR_STEP, 0, 0)
+                    ang = ang0
+                elseif self.Left != self.RCMirror then -- BNStart + left
+                    pos = offBoxNameStart - Vector(for_i_BNS * -BOX_CHAR_STEP - 187, 0, 0)
+                    ang = ang1
+                else -- BNStart
+                    pos = offBoxNameStart - Vector(rev_i_BNS * BOX_CHAR_STEP, 0, 0)
+                    ang = ang1
+                end
+            else
+                if self.Left and not isStart then -- BNEnd + Left
+                    pos = offBoxName - Vector((#self.BoxName - 1 - i) * -BOX_CHAR_STEP - 193, -1, 0)
+                    ang = ang0
+                elseif not self.Left and not isStart then -- BNEnd
+                    pos = offBoxName - Vector(i * BOX_CHAR_STEP + (#self.BoxName == 5 and -1.5 or 0), 0, 0)
+                    ang = ang0
+                elseif self.Left then -- BNStart + left
+                    pos = offBoxNameStart - Vector(i * -BOX_CHAR_STEP - 193, -1, 0)
+                    ang = ang1
+                else -- BNStart
+                    pos = offBoxNameStart - Vector((#self.BoxNameStart - 1 - i) * BOX_CHAR_STEP + (#self.BoxName == 5 and -1.5 or 0), 0, 0)
+                    ang = ang1
+                end
+            end
             if pos then
                 self:SpawnBoxNumbers(
                     i + idOffset,
-                    model,
+                    TLM.SignLetter.model,
                     pos,
-                    (warper and warper[ch]) or ch,
-                    angle
+                    Metrostroi.LiterWarper[ch] or ch,
+                    ang
                 )
+            end
+        end
+    end
+
+    if self.LightType == 5 and not self.StationTrack then
+        self.Models[1] = self.Models[1] or {}
+        local basePos = (self.BasePos[self.LightType] or vector_origin) * (self.Left and Vector(-0.9, 1, 0) or Vector(0, 0, 0)) + (self.Left and Vector(0.1,0,0) or Vector(-0.15,0,0))
+        local ang = self:LocalToWorldAngles(self.Left != self.RCMirror and Angle(0, 180, 0) or Angle(0, 0, 0))
+        if (self.BoxName or "") != "" and not IsValid(self.Models[1]["m1_bne"]) then
+            local model = ""
+            if self.MiddleRC then
+                model = "models/signals_msa/tunnels/letter_plane_kanava.mdl"
+            elseif self.Left != self.RCMirror then
+                model = "models/signals_msa/tunnels/letter_backplane_tunnel.mdl"
+            else
+                model = "models/signals_msa/tunnels/letter_plane_tunnel.mdl"
+            end
+            local mdl = ClientsideModel((model), RENDERGROUP_OPAQUE)
+            if IsValid(mdl) then
+                mdl:SetPos(self:LocalToWorld(basePos))
+                mdl:SetAngles(ang)
+                mdl:SetParent(self)
+                self.Models[1]["m1_bne"] = mdl
+            end
+        end
+
+        if (self.BoxNameStart or "") != "" and not IsValid(self.Models[1]["m1_bns"]) then
+            local model = ""
+            if self.MiddleRC then
+                model = "models/signals_msa/tunnels/letter_backplane_kanava.mdl"
+            elseif self.Left != self.RCMirror then
+                model = "models/signals_msa/tunnels/letter_plane_tunnel.mdl"
+            else
+                model = "models/signals_msa/tunnels/letter_backplane_tunnel.mdl"
+            end
+            local mdl = ClientsideModel((model), RENDERGROUP_OPAQUE)
+            if IsValid(mdl) then
+                mdl:SetPos(self:LocalToWorld(basePos))
+                mdl:SetAngles(ang)
+                mdl:SetParent(self)
+                self.Models[1]["m1_bns"] = mdl
             end
         end
     end
@@ -503,12 +704,12 @@ function ENT:CreateModels()
             self.NamesOffset = self.NamesOffset + vec
             local offsetAndLongOffset = offset + self.LongOffset
             --SpawnHead(ID,model,pos,ang,isLeft,isLast)
-            if self.SignalType != 5 then
-                if not self.Left or self.Double then self:SpawnHead(ID,head,self.BasePos[self.LightType] + offsetAndLongOffset,angle_zero,false,#v == 1,v) end
-                if self.Left or self.Double then self:SpawnHead((self.Double and ID.."d" or ID),head,(self.BasePos[self.LightType] + offsetAndLongOffset)*vector_mirror,angle_zero,true,#v == 1,v) end
+            if self.LightType != 5 then
+                if not self.Left or self.Double then self:SpawnHead(ID,head,self.BasePos[self.LightType] + offsetAndLongOffset,angle_zero,false,#v == 1, v) end
+                if self.Left or self.Double then self:SpawnHead((self.Double and ID.."d" or ID),head,(self.BasePos[self.LightType] + offsetAndLongOffset)*vector_mirror,angle_zero,true,#v == 1, v) end
             else
-                if not self.Left or self.Double then self:SpawnHead(ID,head,self.BasePos[self.LightType] + offsetAndLongOffset,angle_zero,false,#v == 1) end
-                if self.Left or self.Double then self:SpawnHead((self.Double and ID.."d" or ID),head,(self.BasePos[self.LightType] + offsetAndLongOffset)*vector_mirror,angle_zero,true,#v == 1) end
+                if not self.Left or self.Double then self:SpawnHead(ID,head,self.BasePos[self.LightType] + offsetAndLongOffset,angle_zero,false,nil, v) end
+                if self.Left or self.Double then self:SpawnHead((self.Double and ID.."d" or ID),head,(self.BasePos[self.LightType] + offsetAndLongOffset)*vector_mirror,angle_zero,true,nil, v) end
             end
             if v != "M" then
                 for i = 1,#v do
@@ -521,8 +722,8 @@ function ENT:CreateModels()
                     --if assembled then lenOff = Vector(0,0,100) end
                     ID2 = ID2 + 1
                     if assembled and i < #v then
-                        if not self.Left or self.Double then self:SpawnHead(ID..ID2,head,self.BasePos[self.LightType] + offsetAndLongOffset + TLM['step']*(#v-i),angle_zero,false,i == #v-1) end
-                        if self.Left or self.Double then self:SpawnHead((self.Double and ID..ID2.."d" or ID..ID2),head,(self.BasePos[self.LightType] + offsetAndLongOffset)*vector_mirror + TLM['step']*(#v-i),angle_zero,true,i == #v-1) end					
+                        if not self.Left or self.Double then self:SpawnHead(ID..ID2,head,self.BasePos[self.LightType] + offsetAndLongOffset + TLM['step']*(#v-i),angle_zero,false,i == #v-1, v[i]) end
+                        if self.Left or self.Double then self:SpawnHead((self.Double and ID..ID2.."d" or ID..ID2),head,(self.BasePos[self.LightType] + offsetAndLongOffset)*vector_mirror + TLM['step']*(#v-i),angle_zero,true,i == #v-1, v[i]) end					
                     end						
                     if not self.Signals[ID2] then self.Signals[ID2] = {} end
                     
@@ -604,115 +805,53 @@ function ENT:CreateModels()
         end
         self.BoxName = self.BoxName or ""
         self.BoxNameStart = self.BoxNameStart or ""
-        local offBoxName = TLM.boxname or Vector(0, 0, 0)
-        local offBoxNameStart = TLM.boxnamestart or Vector(0, 0, 0)
+        local offBoxName = Vector(0,0,0)
+        local offBoxNameStart = Vector(0,0,0)
+        if self.StationTrack then
+            offBoxName = TLM.boxnameST
+            offBoxNameStart = TLM.boxnamestartST
+        else
+            offBoxName = TLM.boxname or Vector(0,0,0)
+            offBoxNameStart = TLM.boxnamestart or Vector(0,0,0)
+        end
         local leftLengOffBNE = Vector(#self.BoxName * BOX_CHAR_STEP, 0, 0)
         local leftLengOffBNS = Vector(9.1, 0, 0)
-
         local baseAngle = GetSafeBaseAngle(angle)
         local reversedAngle = Angle(baseAngle.p, baseAngle.y + 180, baseAngle.r)
-
-        SpawnBoxText(self, TLM, self.BoxName, 0, baseAngle, function(i)
-            if self.LightType == 3 then
-                return self.AutostopPresent and (numoffsetautostopbox - Vector(0, 0, i * 5.85)) or nil
-            end
-            if self.LightType != 5 then
-                if not self.Left then
-                    return offBoxName - Vector(i * BOX_CHAR_STEP, 0, 0)
-                end
-                return offBoxName - Vector(-188.5 + i * BOX_CHAR_STEP, -1, 0) + leftLengOffBNE
-            end
-            if not self.Left then
-                return offBoxName - Vector(i * BOX_CHAR_STEP, 0, 0)
-            end
-            return offBoxName - Vector(-168.5 + i * BOX_CHAR_STEP, -1, 0) + leftLengOffBNE
-        end)
-
-        SpawnBoxText(self, TLM, self.BoxNameStart, 1000, reversedAngle, function(i)
-            if self.LightType == 3 then
-                return self.AutostopPresent and (numoffsetautostopbox - Vector(0, 0, i * 5.85)) or nil
-            end
-            if self.LightType ~= 5 then
-                if not self.Left then
-                    return offBoxNameStart - Vector(14 + i * -BOX_CHAR_STEP, 69, 0)
-                end
-                return offBoxNameStart - Vector(-175.5 + i * -BOX_CHAR_STEP, 68, 0) + leftLengOffBNS * 2
-            end
-            if not self.Left then
-                return offBoxNameStart - Vector(14 + i * -BOX_CHAR_STEP, 80, 0)
-            end
-            return offBoxNameStart - Vector(-163.5 + i * -BOX_CHAR_STEP, 80, 0) + leftLengOffBNS
-        end)
+        if not self.DeleteRC then
+            SpawnBoxText(self, TLM, self.BoxName, 0, offBoxName, offBoxNameStart)
+            SpawnBoxText(self, TLM, self.BoxNameStart, 1000, offBoxName, offBoxNameStart)
+        end
 
         if self.Name and self.Name:match("(/+)$") then
             local i = #self.Name
             local id = (double and i - 1 or i) - min
             self:SpawnLetter(i, TLM.SignLetter.model, offset - Vector(0, 0., id * 5.85), Format("s%d", math.min(3, #self.Name:match("(/+)$"))))
         end
-    elseif self.StationTrack then
-        local k = "m1"
-        self.BoxName = self.BoxName or ""
-        self.BoxNameStart = self.BoxNameStart or ""
-        local offBoxName = TLM.boxname or Vector(0, 0, 0)
-        local offBoxNameStart = TLM.boxnamestart or Vector(0, 0, 0)
-        local offBNE = Vector(#self.BoxName * 2.275, 0, 0)
-        local offBNS = Vector(#self.BoxNameStart * 2.275, 0, 0)
-
-        local baseAngleSt = Angle(0, 0, -30)
-        local reversedAngleSt = Angle(0, 180, -30)
-
-        SpawnBoxText(self, TLM, self.BoxName, 0, baseAngleSt, function(i)
-            local is2or3 = (self.LightType == 2 or self.LightType == 3)
-            local is5orOther = self.LightType == 5
-
-            local xOff = i * (is2or3 and 5.55 or BOX_CHAR_STEP) - (is5orOther and 84.225 or 94.225) -- влево-вправо
-            local yOff = is2or3 and 20.75 or (is5orOther and -10.5 or 24) -- вперед-назад (меньше - назад)
-            local zOff = is5orOther and 45.75 or 48 -- вверх-вниз (меньше - вверх)
-            return offBoxName - Vector(xOff, yOff, zOff) + offBNE
-        end)
-
-        SpawnBoxText(self, TLM, self.BoxNameStart, 1000, reversedAngleSt, function(i)
-            local yOff = (self.LightType ~= 5) and 64 or 90.5
-            return offBoxNameStart - Vector(i * -BOX_CHAR_STEP - 84.225, yOff, 48) + offBNS
-        end)
-
-        if not IsValid(self.Models[1][k]) then
-            local v = TLM["m1"]
-            self.Models[1][k] = ClientsideModel(v, RENDERGROUP_OPAQUE)
-            self.Models[1][k]:SetPos(self:LocalToWorld(self.BasePos[self.LightType] * (self.Left and Vector(-1 * 0.9, 1, 0) or 1)))
-            self.Models[1][k]:SetAngles(self:LocalToWorldAngles(self.Left and Angle(-1, 1, 1) or Angle(1, 1, 1)))
-            self.Models[1][k]:SetParent(self)
-        end
-
     else
         local k = "m1"
+        local offBoxName = Vector(0,0,0)
+        local offBoxNameStart = Vector(0,0,0)
+        if self.MiddleRC then
+            offBoxName = TLM.boxnameMidST
+            offBoxNameStart = TLM.boxnamestartMidST
+        elseif self.StationTrack then
+            offBoxName = TLM.boxnameST
+            offBoxNameStart = TLM.boxnamestartST
+        else
+            offBoxName = TLM.boxname or Vector(0,0,0)
+            offBoxNameStart = TLM.boxnamestart or Vector(0,0,0)
+        end
         self.BoxName = self.BoxName or ""
         self.BoxNameStart = self.BoxNameStart or ""
-        local numoffsetbox = TLM.boxname or Vector(0, 0, 0)
 
         local baseAngle = GetSafeBaseAngle(angle)
         local reversedAngle = Angle(baseAngle.p, baseAngle.y + 180, baseAngle.r)
         local isNot5 = (self.LightType != 5)
-        SpawnBoxText(self, TLM, self.BoxName, 0, baseAngle, function(i)
-            local pos = numoffsetbox - Vector(i * BOX_CHAR_STEP, 0, 0)
-            if self.Left and isNot5 then
-                pos = pos - Vector(-178 - 4.5 * #self.BoxName, 0, -0.5)
-            elseif self.Left then
-                pos = pos - Vector(-172 - 3.5 * #self.BoxName, 0, -0.5)
-            end
-            return pos
-        end)
-
-        SpawnBoxText(self, TLM, self.BoxNameStart, 1000, reversedAngle, function(i)
-            local pos = numoffsetbox - Vector(13.9 + i * -BOX_CHAR_STEP, isNot5 and 69 or 80, isNot5 and 1 or 0.75)
-            if self.Left and isNot5 then
-                pos = pos - Vector(-195, -1, -0.5)
-            elseif self.Left then
-                pos = pos - Vector(-185, 23, -0.5)
-            end
-            return pos
-        end)
-
+        if not self.DeleteRC then
+            SpawnBoxText(self, TLM, self.BoxName, 0, offBoxName, offBoxNameStart)
+            SpawnBoxText(self, TLM, self.BoxNameStart, 1000, offBoxName, offBoxNameStart)
+        end
         if TLM.arsletter and (self.Name:StartWith("TC") or self.Name:StartWith("  ")) then
             local name = self.Name
             local offset = TLM.name
@@ -735,14 +874,39 @@ function ENT:CreateModels()
                 self:SpawnLetter(i, TLM.SignLetter.model, offset - Vector(id * 5.85, 0, 0), (Metrostroi.LiterWarper[name[i + 1]] or name[i + 1]), not self.Left and true or false, angle)
             end
         end
-
-        if not IsValid(self.Models[1][k]) then
-            local v = TLM["m1"]
-            self.Models[1][k] = ClientsideModel(v, RENDERGROUP_OPAQUE)
-            self.Models[1][k]:SetPos(self:LocalToWorld(self.BasePos[self.LightType] * (self.Left and Vector(-1 * 0.9, 1, 0) or 1)))
-            self.Models[1][k]:SetAngles(self:LocalToWorldAngles(self.Left and Angle(0, 180, 0) or Angle(0, 0, 0)))
-            self.Models[1][k]:SetParent(self)
+        local basePos = self.BasePos[self.LightType]
+        local mainPos = basePos * (self.Left and Vector(-1 * 0.9, 1, 0) or Vector(1, 1, 1))
+        local mainAng = self.Left and Angle(0, 180, 0) or Angle(0, 0, 0)
+        if not self.DeleteRC and not self.MiddleRC and not IsValid(self.Models[1][k]) then
+            local v = self.BRC and "models/signals_msa/tunnels/brc.mdl" or TLM[k]
+            if v then
+                local pos = mainPos
+                local ang = mainAng
+                if self.RCMirror then
+                    pos = mainPos * Vector(-1, 1, 1)
+                    ang = Angle(0, (self.Left and 0 or 180), 0)
+                end
+                self.Models[1][k] = ClientsideModel(v, RENDERGROUP_OPAQUE)
+                self.Models[1][k]:SetPos(self:LocalToWorld(pos))
+                self.Models[1][k]:SetAngles(self:LocalToWorldAngles(ang))
+                self.Models[1][k]:SetParent(self)
+            end
         end
+        if self.RCMirror and TLM["m1_support"] and not IsValid(self.Models[1]["m1_support"]) then
+            print("test")
+            self.Models[1]["m1_support"] = ClientsideModel(TLM["m1_support"], RENDERGROUP_OPAQUE)
+            self.Models[1]["m1_support"]:SetPos(self:LocalToWorld(mainPos))
+            self.Models[1]["m1_support"]:SetAngles(self:LocalToWorldAngles(mainAng))
+            self.Models[1]["m1_support"]:SetParent(self)
+        end
+        if self.MiddleRC and TLM["m1_middle"] and not IsValid(self.Models[1]["m1_middle"]) then
+            print("test")
+            self.Models[1]["m1_middle"] = ClientsideModel(TLM["m1_middle"], RENDERGROUP_OPAQUE)
+            self.Models[1]["m1_middle"]:SetPos(self:LocalToWorld(mainPos))
+            self.Models[1]["m1_middle"]:SetAngles(self:LocalToWorldAngles(mainAng))
+            self.Models[1]["m1_middle"]:SetParent(self)
+        end
+
     end
     self.Models.have = true
     self.ModelsCreated = true

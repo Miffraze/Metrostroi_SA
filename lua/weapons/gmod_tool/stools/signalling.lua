@@ -78,9 +78,9 @@ function TOOL:SpawnSignal(ply,trace,param)
 		self.Signal.BigLetter			=	ent.BigLetter
 		self.Signal.StationTrack		=	ent.StationTrack
 		--self.Signal.RCAutostop			=	ent.RCAutostop
-		--self.Signal.NovosibSig			=	ent.NovosibSig
+		self.Signal.NovosibSig			=	ent.NovosibSig
 		--self.Signal.SPbSig				=	ent.SPbSig
-		--self.Signal.RCMirror			=	ent.RCMirror
+		self.Signal.RCMirror			=	ent.RCMirror
 		--self.Signal.Shield				=	ent.Shield
 		--self.Signal.Cap					=	ent.Cap
 		self.Signal.Left				=	ent.Left
@@ -91,6 +91,10 @@ function TOOL:SpawnSignal(ply,trace,param)
 		self.Signal.OPFNextSignal		=	ent.OPFNextSignal
 		self.Signal.OPFLights			=	ent.OPFLights
 		self.Signal.OPFARSCodes			=	ent.OPFARSCodes
+		self.Signal.ColorLenses			=	ent.ColorLenses
+		self.Signal.BRC					=	ent.BRC
+		self.Signal.DeleteRC			=	ent.DeleteRC
+		self.Signal.MiddleRC			=	ent.MiddleRC
 		net.Start("metrostroi-stool-signalling")
 			net.WriteUInt(0,8)
 			net.WriteTable(self.Signal)
@@ -132,9 +136,9 @@ function TOOL:SpawnSignal(ply,trace,param)
 			ent.BigLetter			=	self.Signal.BigLetter
 			ent.StationTrack		=	self.Signal.StationTrack
 			--ent.RCAutostop			=	self.Signal.RCAutostop
-			--ent.NovosibSig			=	self.Signal.NovosibSig
+			ent.NovosibSig			=	self.Signal.NovosibSig
 			--ent.SPbSig				=	self.Signal.SPbSig
-			--ent.RCMirror			=	self.Signal.RCMirror
+			ent.RCMirror			=	self.Signal.RCMirror
 			--ent.Shield				=	self.Signal.Shield
 			--ent.Cap					=	self.Signal.Cap
 			ent.Double				=	self.Signal.Double
@@ -148,6 +152,10 @@ function TOOL:SpawnSignal(ply,trace,param)
 			ent.OPFNextSignal		=	self.Signal.OPFNextSignal
 			ent.OPFLights			=	self.Signal.OPFLights
 			ent.OPFARSCodes			=	self.Signal.OPFARSCodes
+			ent.ColorLenses			=	self.Signal.ColorLenses
+			ent.BRC					=	self.Signal.BRC
+			ent.DeleteRC			=	self.Signal.DeleteRC
+			ent.MiddleRC			=	self.Signal.MiddleRC
 			ent:SendUpdate()
 			for i = 1,#ent.Lenses do
 				if ent.Lenses[i]:find("W") then
@@ -1098,106 +1106,88 @@ function TOOL:BuildCPanelCustom()
 			--local VRCMIR	= false
 			--local VShSig	= false
 			--local VCapSig	= false
-
-			local VBigLC = CPanel:CheckBox(Big_Letter)
-				VBigLC:SetTooltip(Big_Letter_Des)
-				VBigLC:SetValue(tool.Signal.BigLetter or false)
-				function VBigLC:OnChange()
-					tool.Signal.BigLetter = self:GetChecked()
-					tool:SendSettings()
-					tool:BuildCPanelCustom()
-				end
-			if tool.Signal.ARSOnly then
-				VRCASTP = false
-				local VStationTrackC = CPanel:CheckBox(RC_ST_Number)
-					VStationTrackC:SetTooltip(RC_ST_Number_Des)
+			if not tool.Signal.ARSOnly then
+				local VBigLC = CPanel:CheckBox(VS_Big_Letter)
+					VBigLC:SetTooltip(VS_Big_Letter_Des)
+					VBigLC:SetValue(tool.Signal.BigLetter or false)
+					function VBigLC:OnChange()
+						tool.Signal.BigLetter = self:GetChecked()
+						tool:SendSettings()
+						tool:BuildCPanelCustom()
+					end
+			else tool.Signal.BigLetter = false VBigLC = false end
+			if not tool.Signal.MiddleRC then
+				local VStationTrackC = CPanel:CheckBox(VS_RC_ST_Number)
+					VStationTrackC:SetTooltip(VS_RC_ST_Number_Des)
 					VStationTrackC:SetValue(tool.Signal.StationTrack or false)
 					function VStationTrackC:OnChange()
 						tool.Signal.StationTrack = self:GetChecked()
 						tool:SendSettings()
 						tool:BuildCPanelCustom()
 					end
-			--else
-			--	VStationTrackC = false
-			--	local VRCASTP = CPanel:CheckBox(RC_Autostop)
-			--		VRCASTP:SetTooltip(RC_Autostop_Des)
-			--		VRCASTP:SetValue(tool.Signal.RCAutostop or false)
-			--		function VRCASTP:OnChange()
-			--			tool.Signal.RCAutostop = self:GetChecked()
-			--			tool:SendSettings()
-			--			tool:BuildCPanelCustom()
-			--		end
+			else tool.Signal.StationTrack = false VStationTrackC = false end
+			if not tool.Signal.ARSOnly then
+				local VColLens = CPanel:CheckBox(VS_Color_Lenses)
+					VColLens:SetTooltip(VS_Color_Lenses_Des)
+					VColLens:SetValue(tool.Signal.ColorLenses or false)
+					function VColLens:OnChange()
+						tool.Signal.ColorLenses = self:GetChecked()
+						tool:SendSettings()
+						tool:BuildCPanelCustom()
+					end
+			else tool.Signal.ColorLenses = false VColLens = false end
+			if tool.Signal.Type == 6 and not tool.Signal.ARSOnly then
+				local VNSKSig = CPanel:CheckBox(VS_NovosibS)
+					VNSKSig:SetTooltip(VS_NovosibS_Des)
+					VNSKSig:SetValue(tool.Signal.NovosibSig or false)
+					function VNSKSig:OnChange()
+						tool.Signal.NovosibSig = self:GetChecked()
+						tool:SendSettings()
+						tool:BuildCPanelCustom()
+					end
+			else tool.Signal.NovosibSig = false VNSKSig = false end
+			if tool.Signal.Type == 6 and not tool.Signal.MiddleRC then
+				local VDelRC = CPanel:CheckBox(VS_Delete_RC)
+					VDelRC:SetTooltip(VS_Delete_RC_Des)
+					VDelRC:SetValue(tool.Signal.DeleteRC or false)
+					function VDelRC:OnChange()
+						tool.Signal.DeleteRC = self:GetChecked()
+						tool:SendSettings()
+						tool:BuildCPanelCustom()
+					end
+			else tool.Signal.DeleteRC = false VDelRC = false end
+			if tool.Signal.Type == 6 and not tool.Signal.DeleteRC then
+				if not tool.Signal.BRC and not tool.Signal.MiddleRC then
+					local VBRC = CPanel:CheckBox(VS_RCMirror)
+						VBRC:SetTooltip(VS_RCMirror_Des)
+						VBRC:SetValue(tool.Signal.RCMirror or false)
+						function VBRC:OnChange()
+							tool.Signal.RCMirror = self:GetChecked()
+							tool:SendSettings()
+							tool:BuildCPanelCustom()
+						end
+				else tool.Signal.RCMirror = false VBRC = false end
+				--if tool.Signal.ARSOnly and not tool.Signal.RCMirror and not tool.Signal.MiddleRC then
+				--	local VBRC = CPanel:CheckBox(VS_BRC)
+				--		VBRC:SetTooltip(VS_BRC_Des)
+				--		VBRC:SetValue(tool.Signal.BRC or false)
+				--		function VBRC:OnChange()
+				--			tool.Signal.BRC = self:GetChecked()
+				--			tool:SendSettings()
+				--			tool:BuildCPanelCustom()
+				--		end
+				--else tool.Signal.BRC = false VBRC = false end
+				if tool.Signal.ARSOnly and not tool.Signal.RCMirror and not tool.Signal.BRC then
+					local VMidRC = CPanel:CheckBox(VS_Middle_RC)
+						VMidRC:SetTooltip(VS_Middle_RC_Des)
+						VMidRC:SetValue(tool.Signal.MiddleRC or false)
+						function VMidRC:OnChange()
+							tool.Signal.MiddleRC = self:GetChecked()
+							tool:SendSettings()
+							tool:BuildCPanelCustom()
+						end
+				else tool.Signal.MiddleRC = false VMidRC = false end
 			end
-			--if tool.Signal.Type == 6 then
-			--	VNSKSig = CPanel:CheckBox(NovosibS)
-			--	VNSKSig:SetTooltip(NovosibS_Des)
-			--	VNSKSig:SetValue(tool.Signal.NovosibSig or false)
-			--	function VNSKSig:OnChange()
-			--		tool.Signal.NovosibSig = self:GetChecked()
-			--		tool:SendSettings()
-			--		tool:BuildCPanelCustom()
-			--	end
-			--	VRCMIR = CPanel:CheckBox(RCMirror)
-			--	VRCMIR:SetTooltip(RCMirror_Des)
-			--	VRCMIR:SetValue(tool.Signal.RCMirror or false)
-			--	function VRCMIR:OnChange()
-			--		tool.Signal.RCMirror = self:GetChecked()
-			--		tool:SendSettings()
-			--		tool:BuildCPanelCustom()
-			--	end
-			--	VShSig = CPanel:CheckBox(Shield)
-			--	VShSig:SetTooltip(Shield_Des)
-			--	VShSig:SetValue(tool.Signal.Shield or false)
-			--	function VShSig:OnChange()
-			--		tool.Signal.Shield = self:GetChecked()
-			--		tool:SendSettings()
-			--		tool:BuildCPanelCustom()
-			--	end
-			--	VCapSig = CPanel:CheckBox(Cap)
-			--	VCapSig:SetTooltip(Cap_Des)
-			--	VCapSig:SetValue(tool.Signal.Cap or false)
-			--	function VCapSig:OnChange()
-			--		tool.Signal.Cap = self:GetChecked()
-			--		tool:SendSettings()
-			--		tool:BuildCPanelCustom()
-			--	end
-			--	VSPBSig = false
-			--	tool.Signal.SPbSig = false
-			--elseif tool.Signal.Type == 8 then
-			--	VSPBSig = CPanel:CheckBox(SPbS)
-			--	VSPBSig:SetTooltip(SPbS_Des)
-			--	VSPBSig:SetValue(tool.Signal.SPbSig or false)
-			--	function VSPBSig:OnChange()
-			--		tool.Signal.SPbSig = self:GetChecked()
-			--		tool:SendSettings()
-			--		tool:BuildCPanelCustom()
-			--	end
-			--	VRCMIR = CPanel:CheckBox(RCMirror)
-			--	VRCMIR:SetTooltip(RCMirror_Des)
-			--	VRCMIR:SetValue(tool.Signal.RCMirror or false)
-			--	function VRCMIR:OnChange()
-			--		tool.Signal.RCMirror = self:GetChecked()
-			--		tool:SendSettings()
-			--		tool:BuildCPanelCustom()
-			--	end
-			--	VNSKSig = false
-			--	VShSig = false
-			--	VCapSig = false
-			--	tool.Signal.NovosibSig = false
-			--	tool.Signal.Shield = false
-			--	tool.Signal.Cap = false
-			--else
-			--	VNSKSig = false
-			--	VSPBSig = false
-			--	VRCMIR = false
-			--	VShSig = false
-			--	VCapSig = false
-			--	tool.Signal.NovosibSig = false
-			--	tool.Signal.SPbSig = false
-			--	tool.Signal.RCMirror = false
-			--	tool.Signal.Shield = false
-			--	tool.Signal.Cap = false
-			--end
 		end
 		local AddOPF = CPanel:Button(OPFValue)
 		local function UpdateButtonVisuals() AddOPF:SetText(OPFValue) end
