@@ -389,7 +389,7 @@ ENT.TrafficLightModels[5] = {
 	X	= { Vector(0,0,46), "models/signals_msa/tunnels/light_1.mdl", {
 			[0] = Vector(7.22,-29.56,12.93),---27.54
 			["glass"]	= {
-				{"models/signals_msa/base/lens.mdl",Vector(0,0,0)},
+				{"models/signals_msa/tunnels/zag_newt.mdl",Vector(0,0,0)},
 			},
 			["kron"] = {
 					{"models/signals_msa/tunnels/kron.mdl", 			Vector(0,0,0),1,right = true, short = true},
