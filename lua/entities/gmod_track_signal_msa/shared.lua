@@ -116,8 +116,8 @@ ENT.TrafficLightModels[0] = {
 				[0] = Vector(7.41,-27.54,25.26),
 				[1] = Vector(7.41,-27.54,14.2),--
 				["glass"]	= {
-					{"models/metrostroi/signals/mus/lamp_lens.mdl",Vector(7.43,4.46,25)},
-					{"models/metrostroi/signals/mus/lamp_lens.mdl",Vector(7.43,4.46,14)},
+					{"models/signals_msa/base/lens.mdl",Vector(7.43,-0.46,15.8)},
+					{"models/signals_msa/base/lens.mdl",Vector(7.43,-0.46,4.8)},
 				}
 			}},
 	[2]	= { Vector(0,0,43), "models/metrostroi/signals/mus/light_3.mdl", {
@@ -125,9 +125,9 @@ ENT.TrafficLightModels[0] = {
 				[1] = Vector(7.41,-27.54,25.26),
 				[2] = Vector(7.41,-27.54,14.2),---27.54
 				["glass"]	= {
-					{"models/metrostroi/signals/mus/lamp_lens.mdl",Vector(7.43,4.46,35.2)},
-					{"models/metrostroi/signals/mus/lamp_lens.mdl",Vector(7.43,4.46,25)},
-					{"models/metrostroi/signals/mus/lamp_lens.mdl",Vector(7.43,4.46,14)},
+					{"models/signals_msa/base/lens.mdl",Vector(7.43,-0.46,26)},
+					{"models/signals_msa/base/lens.mdl",Vector(7.43,-0.46,15.8)},
+					{"models/signals_msa/base/lens.mdl",Vector(7.43,-0.46,4.8)},
 				}
 				}},
 	X_glasses	= {
@@ -156,7 +156,7 @@ local SpecialLensConfig = {
     {
         [0] = Vector(-0.51,-18.76,7.97),
         ["glass"] = {
-            {"models/metrostroi/signals/mus/lamp_lens.mdl", Vector(0,13.3,7.97)},
+            {"models/signals_msa/base/lens.mdl", Vector(0,8.3,-1.17)},
         }
     }
 }
@@ -177,8 +177,8 @@ ENT.TrafficLightModels[1] = {
 				[0] = Vector(-0.51,-18.76,19.95),
 				[1] = Vector(-0.51,-18.76,7.97),
 				["glass"]	= {
-					{"models/metrostroi/signals/mus/lamp_lens.mdl",Vector(0,13.3,19.95)},
-					{"models/metrostroi/signals/mus/lamp_lens.mdl",Vector(0,13.3,7.97 )},
+					{"models/signals_msa/base/lens.mdl",Vector(0,8.3,10.75)},
+					{"models/signals_msa/base/lens.mdl",Vector(0,8.3,-1.17 )},
 				}
 				}},
 	[2]	= { Vector(0,0,56), "models/metrostroi/signals/mus/light_outside_3.mdl", {
@@ -186,9 +186,9 @@ ENT.TrafficLightModels[1] = {
 				[1] = Vector(-0.51,-18.76,19.95),
 				[2] = Vector(-0.51,-18.76,7.97),
 				["glass"]	= {
-					{"models/metrostroi/signals/mus/lamp_lens.mdl",Vector(0,13.3,30.88)},
-					{"models/metrostroi/signals/mus/lamp_lens.mdl",Vector(0,13.3,19.95)},
-					{"models/metrostroi/signals/mus/lamp_lens.mdl",Vector(0,13.3,7.97 )},
+					{"models/signals_msa/base/lens.mdl",Vector(0,8.3,21.68)},
+					{"models/signals_msa/base/lens.mdl",Vector(0,8.3,10.75)},
+					{"models/signals_msa/base/lens.mdl",Vector(0,8.3,-1.17 )},
 				}
 				} },
 	X_glasses	= {
@@ -232,8 +232,8 @@ ENT.TrafficLightModels[2] = {
 				[0] = Vector(10.07,-29.7,27.55),
 				[1] = Vector(10.07,-29.7,16),
 				["glass"]	= {
-					{"models/metrostroi/signals/mus/lamp_lens.mdl",Vector(10.39,2.32,27.55)},
-					{"models/metrostroi/signals/mus/lamp_lens.mdl",Vector(10.39,2.32,16)},
+					{"models/signals_msa/base/lens.mdl",Vector(10.39,-3.32,18.35)},
+					{"models/signals_msa/base/lens.mdl",Vector(10.39,-3.32,6.8)},
 				}
 				}},
 	[2]	= { Vector(0,0,47), "models/metrostroi/signals/mus/light_outside2_3.mdl", {
@@ -241,9 +241,9 @@ ENT.TrafficLightModels[2] = {
 				[1] = Vector(10.07,-29.7,27.55),
 				[2] = Vector(10.07,-29.7,16),
 				["glass"]	= {
-					{"models/metrostroi/signals/mus/lamp_lens.mdl",Vector(10.39,2.32,39.37)},
-					{"models/metrostroi/signals/mus/lamp_lens.mdl",Vector(10.39,2.32,27.55)},
-					{"models/metrostroi/signals/mus/lamp_lens.mdl",Vector(10.39,2.32,16)},
+					{"models/signals_msa/base/lens.mdl",Vector(10.39,-3.32,30.17)},
+					{"models/signals_msa/base/lens.mdl",Vector(10.39,-3.32,18.35)},
+					{"models/signals_msa/base/lens.mdl",Vector(10.39,-3.32,6.8)},
 				}
 				}},
 	[3]	= { Vector(0,0,47), "models/metrostroi/signals/mus/light_outside2_4.mdl", {
@@ -252,10 +252,10 @@ ENT.TrafficLightModels[2] = {
 				[2] = Vector(10.07,-29.7,27.55),
 				[3] = Vector(10.07,-29.7,16),
 				["glass"]	= {
-					{"models/metrostroi/signals/mus/lamp_lens.mdl",Vector(10.39,2.32,50.45)},
-					{"models/metrostroi/signals/mus/lamp_lens.mdl",Vector(10.39,2.32,39.37)},
-					{"models/metrostroi/signals/mus/lamp_lens.mdl",Vector(10.39,2.32,27.55)},
-					{"models/metrostroi/signals/mus/lamp_lens.mdl",Vector(10.39,2.32,16)},
+					{"models/signals_msa/base/lens.mdl",Vector(10.39,-3.32,41.25)},
+					{"models/signals_msa/base/lens.mdl",Vector(10.39,-3.32,30.17)},
+					{"models/signals_msa/base/lens.mdl",Vector(10.39,-3.32,18.35)},
+					{"models/signals_msa/base/lens.mdl",Vector(10.39,-3.32,6.8)},
 				}
 				}},
 	X_glasses	= {
@@ -288,21 +288,21 @@ ENT.AutostopModel[3] = {"models/metrostroi/signals/mus/autostop.mdl", Vector(41,
 ENT.TrafficLightModels[3] = {
 	name	= Vector(0,9.356,35),
 	[1]	= { Vector(0,0,0), "models/signals_msa/outdoors/small/light2_beton.mdl", {
-				[0] = Vector(0,-27,56.2),
-				[1] = Vector(0,-27,45.2),
+				[0] = Vector(0,-27,54),
+				[1] = Vector(0,-27,43.6),
 				["glass"]	= {
-					{"models/metrostroi/signals/mus/lamp_lens.mdl",Vector(0,6,56.2), 0.96},
-					{"models/metrostroi/signals/mus/lamp_lens.mdl",Vector(0,6,45.2), 0.96},
+					{"models/signals_msa/base/lens.mdl",Vector(0,0.5,44.6), 0.96},
+					{"models/signals_msa/base/lens.mdl",Vector(0,0.5,34.2), 0.96},
 				}
 				}},
 	[2]	= { Vector(0,0,0), "models/signals_msa/outdoors/small/light3_beton.mdl", {
-				[0] = Vector(0,-27,67.2),
-				[1] = Vector(0,-27,56.2),
-				[2] = Vector(0,-27,45.2),
+				[0] = Vector(0,-27,64.4),
+				[1] = Vector(0,-27,54),
+				[2] = Vector(0,-27,43.6),
 				["glass"]	= {
-					{"models/metrostroi/signals/mus/lamp_lens.mdl",Vector(0,6,67.2),0.963},
-					{"models/metrostroi/signals/mus/lamp_lens.mdl",Vector(0,6,56.2), 0.96},
-					{"models/metrostroi/signals/mus/lamp_lens.mdl",Vector(0,6,45.2),0.96},
+					{"models/signals_msa/base/lens.mdl",Vector(0,0.5,54.8),0.963},
+					{"models/signals_msa/base/lens.mdl",Vector(0,0.5,44.6), 0.96},
+					{"models/signals_msa/base/lens.mdl",Vector(0,0.5,34.2),0.96},
 				}
 		}},
 	X_glasses	= {
@@ -371,13 +371,13 @@ ENT.TrafficLightModels[5] = {
 	single	= { Vector(0,0,24), "models/signals_msa/tunnels/light_single.mdl", {
 				[0] = Vector(0,-28.85,7.9),--
 				["glass"]	= {
-					{"models/metrostroi/signals/mus/lamp_lens.mdl",Vector(0,4,7.8), 0.9},
+					{"models/signals_msa/base/lens.mdl",Vector(0,0,0), 0.9},
 				},
 			}},
 	[0]	= { Vector(20,0,24), "models/signals_msa/tunnels/light_1.mdl", {
 				[0] = Vector(0,-28.85,7.9),--
 				["glass"]	= {
-					{"models/metrostroi/signals/mus/lamp_lens.mdl",Vector(0,4,7.8), 0.9},
+					{"models/signals_msa/base/lens.mdl",Vector(0,0,0), 0.9},
 				},
 				["kron"] = {
 					{"models/signals_msa/tunnels/kron.mdl", 			Vector(0,0,0),1,right = true, short = true},
@@ -389,7 +389,7 @@ ENT.TrafficLightModels[5] = {
 	X	= { Vector(0,0,46), "models/signals_msa/tunnels/light_1.mdl", {
 			[0] = Vector(7.22,-29.56,12.93),---27.54
 			["glass"]	= {
-				{"models/signals_msa/tunnels/zag_newt.mdl",Vector(0,0,0)},
+				{"models/signals_msa/base/lens.mdl",Vector(0,0,0)},
 			},
 			["kron"] = {
 					{"models/signals_msa/tunnels/kron.mdl", 			Vector(0,0,0),1,right = true, short = true},
@@ -421,20 +421,20 @@ ENT.TrafficLightModels[6] = {
 	name	= Vector(0,9.356,106.5),
 	[1]	= { Vector(0,0,0), "models/signals_msa/outdoors/small/light2_metal.mdl", {
 				[0] = Vector(0,-27,126.63),
-				[1] = Vector(0,-27,115.75),
+				[1] = Vector(0,-27,116.75),
 				["glass"]	= {
-					{"models/metrostroi/signals/mus/lamp_lens.mdl",Vector(0,6,126.63), 0.96},
-					{"models/metrostroi/signals/mus/lamp_lens.mdl",Vector(0,6,115.75), 0.96},
+					{"models/signals_msa/base/lens.mdl",Vector(0,0.75,117.5), 0.96},
+					{"models/signals_msa/base/lens.mdl",Vector(0,0.75,107.25), 0.96},
 				}
 				}},
 	[2]	= { Vector(0,0,0), "models/signals_msa/outdoors/small/light3_metal.mdl", {
-				[0] = Vector(0,-27,138),
-				[1] = Vector(0,-27,127),
-				[2] = Vector(0,-27,116),
+				[0] = Vector(0,-27,137.4),
+				[1] = Vector(0,-27,126.63),
+				[2] = Vector(0,-27,116.75),
 				["glass"]	= {
-					{"models/metrostroi/signals/mus/lamp_lens.mdl",Vector(0,6,138), 0.96},
-					{"models/metrostroi/signals/mus/lamp_lens.mdl",Vector(0,6,127), 0.96},
-					{"models/metrostroi/signals/mus/lamp_lens.mdl",Vector(0,6,116), 0.96},
+					{"models/signals_msa/base/lens.mdl",Vector(0,0.75,127.75), 0.96},
+					{"models/signals_msa/base/lens.mdl",Vector(0,0.75,117.5), 0.96},
+					{"models/signals_msa/base/lens.mdl",Vector(0,0.75,107.25), 0.96},
 				}
 		}},
 	X_glasses	= {

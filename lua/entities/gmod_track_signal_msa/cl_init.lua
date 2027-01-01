@@ -191,9 +191,6 @@ function ENT:SpawnHead(ID,head,pos,ang,isLeft,isLast,lenses)
         B = 3,
         W = 4
     }
-    local colorLenses = Vector(0, -4, -7.8)
-    local notColorLenses = Vector(0,-5,-9.2)
-
     for k, v in pairs(TLM[head][3]) do
         local ID_model = tostring(ID) .. "_" .. k
         if type(k) ~= "string" then continue end
@@ -206,7 +203,7 @@ function ENT:SpawnHead(ID,head,pos,ang,isLeft,isLast,lenses)
             if tbl.short and longKron then continue end
             if tbl.middle and isLast then continue end
             if tbl.last and not isLast then continue end
-            if tbl[1] == "models/metrostroi/signals/mus/lamp_lens.mdl" then
+            if tbl[1] == "models/signals_msa/base/lens.mdl" then
                 if not lenses or lenses == "" then continue end
                 if IsValid(self.Models[1][ID_modeli]) then continue end
 
@@ -224,16 +221,13 @@ function ENT:SpawnHead(ID,head,pos,ang,isLeft,isLast,lenses)
                     skinId = LensSkins[ch]
                 end
 
-                local offset = (self.LightType == 5) and colorLenses or notColorLenses
-                local scale  = (self.LightType == 5) and 1 or 1.2
-
                 local mdl = ClientsideModel(tbl[1], RENDERGROUP_OPAQUE)
                 if IsValid(mdl) then
                     mdl:SetSkin(skinId)
-                    mdl:SetPos(self:LocalToWorld(finalpos + tbl[2] * (isLeft and vector_mirror or 1) + offset))
+                    mdl:SetPos(self:LocalToWorld(finalpos + tbl[2] * (isLeft and vector_mirror or 1)))
                     mdl:SetAngles(self:LocalToWorldAngles(ang))
                     mdl:SetParent(self)
-                    mdl:SetModelScale(scale)
+                    mdl:SetModelScale(self.LightType == 5 and 1 or 1.2)
                     self.Models[1][ID_modeli] = mdl
                 end
 
