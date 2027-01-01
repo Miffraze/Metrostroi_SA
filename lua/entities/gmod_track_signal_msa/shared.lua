@@ -307,13 +307,13 @@ ENT.TrafficLightModels[3] = {
 		}},
 	X_glasses	= {
 		{
-			{"models/signals_msa/tunnels/zaglushki/zag_old.mdl",Vector(0,6,56.2)},
-			{"models/signals_msa/tunnels/zaglushki/zag_old.mdl",Vector(0,6,45.2)},
+			{"models/signals_msa/tunnels/zaglushki/zag_old.mdl",Vector(0,5.5,54)},
+			{"models/signals_msa/tunnels/zaglushki/zag_old.mdl",Vector(0,5.5,43.6)},
 		},
 		{
-			{"models/signals_msa/tunnels/zaglushki/zag_old.mdl",Vector(0,6,67.2)},
-			{"models/signals_msa/tunnels/zaglushki/zag_old.mdl",Vector(0,6,56.2)},
-			{"models/signals_msa/tunnels/zaglushki/zag_old.mdl",Vector(0,6,45.2)},
+			{"models/signals_msa/tunnels/zaglushki/zag_old.mdl",Vector(0,5.5,64.4)},
+			{"models/signals_msa/tunnels/zaglushki/zag_old.mdl",Vector(0,5.5,54)},
+			{"models/signals_msa/tunnels/zaglushki/zag_old.mdl",Vector(0,5.5,43.6)},
 		},
 	},
 	noleft = true,
@@ -439,13 +439,13 @@ ENT.TrafficLightModels[6] = {
 		}},
 	X_glasses	= {
 		{
-			{"models/signals_msa/tunnels/zag_newt.mdl",Vector(0,6,126.63)},
-			{"models/signals_msa/tunnels/zag_newt.mdl",Vector(0,6,115.75)},
+			{"models/signals_msa/tunnels/zaglushki/zag_old.mdl",Vector(0,5.5,126.63)},
+			{"models/signals_msa/tunnels/zaglushki/zag_old.mdl",Vector(0,5.5,116.75)},
 		},
 		{
-			{"models/signals_msa/tunnels/zag_newt.mdl",Vector(0,6,138)},
-			{"models/signals_msa/tunnels/zag_newt.mdl",Vector(0,6,127)},
-			{"models/signals_msa/tunnels/zag_newt.mdl",Vector(0,6,116)},
+			{"models/signals_msa/tunnels/zaglushki/zag_old.mdl",Vector(0,5.5,137.4)},
+			{"models/signals_msa/tunnels/zaglushki/zag_old.mdl",Vector(0,5.5,126.63)},
+			{"models/signals_msa/tunnels/zaglushki/zag_old.mdl",Vector(0,5.5,116.75)},
 		},
 	},
 	noleft = true,
